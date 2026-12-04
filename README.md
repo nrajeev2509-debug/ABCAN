@@ -40,21 +40,30 @@ python predict.py ./data/2B2X.pdb HL_A VH50T,EH64K,FH99W,QL28S,YL52N
 
 The command prints the predicted change in binding affinity (ΔΔG, kcal/mol). Check that the chain and residue identifiers match the supplied PDB file.
 
-## Web interface
+## Web dashboard
 
-Start the API in one terminal:
+Start the API and dashboard from the project root:
 
 ```bash
 uvicorn backend:app --host 127.0.0.1 --port 8000
 ```
 
-Start the interface in another terminal:
+Then open <http://127.0.0.1:8000/> in your browser. The dashboard is served by FastAPI; no separate frontend server is needed. It includes sample structures, model diagnostics, and mutation prediction.
+
+The API also provides interactive documentation at <http://127.0.0.1:8000/docs> and these endpoints:
+
+- `GET /health` for service status
+- `GET /diagnostics` for checkpoint and benchmark details
+- `GET /sample/{sample_id}` for bundled example structures
+- `POST /predict` for predictions
+
+The optional Streamlit interface is still available:
 
 ```bash
 streamlit run app.py
 ```
 
-The API provides `GET /health` and `POST /predict`. The web interface accepts a PDB file, antibody/antigen chains (for example `HL_A`), and mutations (for example `VH50T,EH64K`).
+The dashboard accepts a PDB file, antibody/antigen chains (for example `HL_A`), and mutations (for example `VH50T,EH64K`).
 
 ## Project contents
 

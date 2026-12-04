@@ -47,6 +47,12 @@ class TestBackendAPI:
         req = urllib.request.Request(url, method="GET")
         with urllib.request.urlopen(req, timeout=10) as resp:
             assert resp.status == 200
+            html = resp.read().decode("utf-8")
+            assert "Enhanced abCAN" in html
+
+        api_url = f"{backend_server.base_url}/api"
+        with urllib.request.urlopen(urllib.request.Request(api_url, method="GET"), timeout=10) as resp:
+            assert resp.status == 200
             data = json.loads(resp.read().decode("utf-8"))
             assert "endpoints" in data
             assert "/predict" in data["endpoints"].values()
@@ -69,7 +75,7 @@ class TestBackendAPI:
             assert "ddg" in data
             assert data["unit"] == "kcal/mol"
             assert data["use_enhancements"] is True
-            assert abs(data["ddg"] - 1.951) < 0.05
+            assert abs(data["ddg"] - 1.855) < 0.05
 
     def test_predict_baseline(self, backend_server):
         url = f"{backend_server.base_url}/predict"

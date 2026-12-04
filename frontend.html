@@ -3,78 +3,2377 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Enhanced abCAN</title>
+  <title>Enhanced abCAN — ΔΔG Telemetry Suite</title>
   <style>
-    :root { font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: #172033; }
-    body { margin: 0; background: #f6f8fb; }
-    .shell { max-width: 860px; margin: auto; padding: 28px 18px 56px; }
-    h1 { margin: 0 0 6px; font-size: 30px; }
-    .subtitle { margin: 0 0 22px; color: #60708b; }
-    .card { background: white; border: 1px solid #dfe5ef; border-radius: 14px; padding: 20px; margin: 14px 0; box-shadow: 0 3px 15px #1720330b; }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    label { display: block; font-weight: 650; font-size: 14px; margin-bottom: 6px; }
-    input, select, button { width: 100%; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 9px; padding: 10px 11px; font: inherit; background: white; }
-    input[type=file] { padding: 8px; }
-    button { cursor: pointer; background: #2563eb; color: white; border-color: #2563eb; font-weight: 700; }
-    button.secondary { background: #eef4ff; color: #1d4ed8; border-color: #b8cdfb; }
-    button:disabled { opacity: .55; cursor: not-allowed; }
-    .row { display: flex; gap: 10px; align-items: end; }
-    .row > * { flex: 1; }
-    .muted { color: #687892; font-size: 13px; }
-    .status { padding: 9px 11px; border-radius: 8px; font-size: 14px; margin-top: 10px; }
-    .ok { background: #eaf8ef; color: #166534; }
-    .warn { background: #fff7df; color: #92400e; }
-    .error { background: #fff0f0; color: #991b1b; }
-    .result { font-size: 25px; font-weight: 750; color: #14532d; }
-    @media (max-width: 680px) { .grid { grid-template-columns: 1fr; } .row { flex-direction: column; align-items: stretch; } }
+    :root {
+      --bg-0: #070d18;
+      --bg-1: #0b1628;
+      --card: rgba(11, 21, 38, 0.84);
+      --card-solid: #0b1526;
+      --card-elev: rgba(15, 29, 52, 0.9);
+      --border: rgba(56, 189, 248, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.38);
+      --text: #e8f1fb;
+      --muted: #8aa2c0;
+      --dim: #546c8a;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --accent-glow: rgba(56, 189, 248, 0.14);
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.12);
+      --danger: #f43f5e;
+      --danger-bg: rgba(244, 63, 94, 0.13);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.13);
+      --mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: Inter, "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: radial-gradient(circle at 22% 18%, #0e2442 0%, #071120 52%, #050b14 100%);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* Subtle grid + ambient wireframe canvas */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.035) 1px, transparent 1px);
+      background-size: 44px 44px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    #ambientCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.72;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 24px;
+      background: rgba(7, 13, 24, 0.88);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 210px;
+    }
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: rgba(32, 211, 184, 0.1);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      font-size: 13px;
+      color: #f1fbf9;
+    }
+    .brand-sub {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.15s, background 0.15s;
+    }
+    .nav-btn:hover { color: var(--text); background: rgba(32, 211, 184, 0.06); }
+    .nav-btn.active {
+      color: var(--accent);
+      background: rgba(32, 211, 184, 0.09);
+    }
+    .nav-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 2px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+
+    .top-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(8, 25, 27, 0.85);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .pill.accent {
+      border-color: var(--border-strong);
+      color: var(--accent);
+      background: rgba(32, 211, 184, 0.08);
+    }
+    .pill.clickable { cursor: pointer; }
+    .pill.clickable:hover { border-color: var(--accent); color: var(--text); }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--warn);
+      box-shadow: 0 0 8px var(--warn);
+    }
+    .dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .dot.err { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+
+    /* Main container */
+    .shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 24px 24px 56px;
+    }
+    .view[hidden] { display: none !important; }
+
+    .view-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .micro-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(32, 211, 184, 0.08);
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+    h1.page-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #f3fbf9;
+    }
+    .head-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 16px 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+    .card + .card { margin-top: 14px; }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .card-meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 10px 0 5px;
+    }
+    input[type="text"], select, textarea {
+      width: 100%;
+      background: rgba(5, 17, 19, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      padding: 9px 11px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input[type="text"]:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+    textarea { resize: vertical; min-height: 110px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border-radius: 9px;
+      padding: 8px 13px;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: rgba(13, 44, 47, 0.85);
+      color: var(--text);
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(20, 62, 65, 0.95); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      width: 100%;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+      border: none;
+      color: #041a2b;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      box-shadow: 0 6px 22px rgba(56, 189, 248, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #60a5fa 0%, #38bdf8 100%);
+    }
+    .btn-sm { padding: 6px 10px; font-size: 11.5px; border-radius: 7px; }
+    .btn-active {
+      border-color: var(--accent);
+      background: rgba(32, 211, 184, 0.16);
+      color: var(--accent);
+    }
+
+    /* Dropzone */
+    .pdb-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 13px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      background: rgba(5, 18, 20, 0.68);
+    }
+    .pdb-box.drag { border-color: var(--accent); background: rgba(32, 211, 184, 0.09); }
+    .pdb-name { font-family: var(--mono); font-size: 12.5px; font-weight: 700; color: #f0faf8; }
+    .pdb-size { font-family: var(--mono); font-size: 11.5px; color: var(--muted); margin-left: 8px; }
+    .status-banner {
+      margin-top: 10px;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      background: rgba(8, 28, 30, 0.7);
+      color: var(--muted);
+    }
+    .status-banner.ok {
+      border-color: rgba(34, 197, 94, 0.35);
+      background: rgba(34, 197, 94, 0.1);
+      color: #86efac;
+    }
+    .status-banner.err {
+      border-color: rgba(244, 63, 94, 0.4);
+      background: rgba(244, 63, 94, 0.12);
+      color: #fda4af;
+    }
+    .muted-line {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 7px;
+    }
+
+    /* Chips & Hotspots */
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .mut-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(32, 211, 184, 0.1);
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .mut-chip button {
+      background: none;
+      border: none;
+      color: var(--accent);
+      cursor: pointer;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1;
+    }
+    .mut-chip button:hover { color: #fff; }
+
+    .hotspot-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 6px 2px 8px;
+      margin-top: 4px;
+      scrollbar-color: var(--accent-dark) transparent;
+    }
+    .hotspot-chip {
+      flex: 0 0 auto;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: rgba(5, 19, 21, 0.9);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .hotspot-chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Toggle switch */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 42px;
+      height: 23px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      background: #143638;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      height: 15px;
+      width: 15px;
+      left: 3px;
+      top: 3px;
+      background: #9ec2bd;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: var(--accent); border-color: var(--accent); }
+    .switch input:checked + .slider::before { transform: translateX(19px); background: #04221e; }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 13px;
+      cursor: pointer;
+    }
+    .check-row input { accent-color: var(--accent); }
+
+    /* Prediction Output */
+    .ddg-hero {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin: 4px 0 8px;
+    }
+    .ddg-value {
+      font-family: var(--mono);
+      font-size: 32px;
+      font-weight: 800;
+      color: #f4fbf9;
+      letter-spacing: -0.02em;
+    }
+    .ddg-unit {
+      font-family: var(--mono);
+      font-size: 14px;
+      color: var(--muted);
+      margin-left: 6px;
+      font-weight: 500;
+    }
+    .impact-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .impact-pill.destab { background: var(--danger-bg); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.35); }
+    .impact-pill.stab { background: var(--ok-bg); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.35); }
+    .impact-pill.neutral { background: rgba(148, 163, 184, 0.12); color: var(--muted); border: 1px solid var(--border); }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .metric-val {
+      font-family: var(--mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #effaf8;
+    }
+    .metric-val.big { font-size: 22px; color: var(--accent); }
+    .metric-lbl {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Tables */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    table.data-table th {
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    table.data-table td {
+      padding: 9px 6px;
+      border-bottom: 1px solid rgba(32, 211, 184, 0.08);
+      font-family: var(--mono);
+      color: var(--text);
+      vertical-align: middle;
+    }
+
+    /* 3D Complex Viewport */
+    .viewer-frame {
+      position: relative;
+      height: 540px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at 46% 48%, rgba(16, 59, 63, 0.42) 0%, rgba(5, 18, 20, 0.94) 72%);
+      overflow: hidden;
+    }
+    #complexCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #complexCanvas:active { cursor: grabbing; }
+    .viewer-overlay-empty {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      pointer-events: none;
+      color: var(--muted);
+      padding: 24px;
+    }
+    [hidden] { display: none !important; }
+    .viewer-cards {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 245px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 430px;
+      overflow-y: auto;
+      z-index: 4;
+    }
+    .viewer-mut-card {
+      background: rgba(7, 24, 26, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .viewer-mut-card:hover, .viewer-mut-card.active {
+      border-color: var(--accent);
+      background: rgba(12, 42, 45, 0.95);
+    }
+    .viewer-toolbar {
+      position: absolute;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 11px;
+      background: rgba(5, 18, 20, 0.88);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      z-index: 4;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Diagnostics Pipeline */
+    .pipeline-flow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 10px 0 12px;
+    }
+    .pipe-node {
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(5, 18, 20, 0.85);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+    }
+    .pipe-node code { color: var(--accent); }
+    .pipe-node.final {
+      border-color: var(--border-strong);
+      background: rgba(32, 211, 184, 0.12);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .pipe-arrow { color: var(--accent); font-family: var(--mono); font-weight: 700; }
+
+    .diag-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 8px;
+    }
+    .diag-num {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .diag-num.white { color: #f3fbf9; font-size: 18px; }
+
+    /* Bar chart in Mutation Lab */
+    .bar-row {
+      display: grid;
+      grid-template-columns: 76px 1fr 78px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+    }
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+      position: relative;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    /* Home Page */
+    .hero-card {
+      padding: 28px 26px;
+      background: linear-gradient(135deg, rgba(13, 30, 54, 0.9) 0%, rgba(8, 17, 32, 0.88) 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .hero-telemetry {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .hero-stat {
+      background: rgba(5, 18, 20, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .hero-stat-val {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .hero-stat-lbl {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-top: 2px;
+      text-transform: uppercase;
+    }
+    .hero-title {
+      margin: 6px 0 12px;
+      font-size: clamp(22px, 3vw, 31px);
+      font-weight: 850;
+      line-height: 1.2;
+      color: #f4fbf9;
+      max-width: 820px;
+    }
+    .hero-sub {
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 860px;
+      margin: 0 0 20px;
+    }
+    .hero-sub code { color: var(--accent); font-family: var(--mono); font-size: 12.5px; }
+    .hero-cta { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-hero {
+      width: auto;
+      padding: 11px 20px;
+      font-size: 13px;
+    }
+    .home-section-title {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 22px 0 10px;
+    }
+    .arch-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .arch-stage {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 15px;
+    }
+    .arch-stage-num {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .arch-stage h4 { margin: 0 0 6px; font-size: 13.5px; color: #f1fbf9; }
+    .arch-stage p { margin: 0; font-size: 12px; color: var(--muted); }
+    .arch-stage code { color: #38bdf8; font-family: var(--mono); font-size: 11px; }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .quick-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 15px;
+      cursor: pointer;
+      text-align: left;
+      color: inherit;
+      font: inherit;
+      transition: border-color 0.15s, transform 0.12s, background 0.15s;
+    }
+    .quick-card:hover {
+      border-color: var(--accent);
+      background: rgba(13, 42, 45, 0.92);
+      transform: translateY(-2px);
+    }
+    .quick-card .qc-route {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .quick-card .qc-title { font-weight: 750; font-size: 14px; color: #f1fbf9; margin-bottom: 4px; }
+    .quick-card .qc-desc { font-size: 12px; color: var(--muted); }
+
+    @media (max-width: 920px) {
+      .grid-2, .grid-3, .arch-strip, .quick-grid, .hero-telemetry { grid-template-columns: 1fr; }
+      .topbar { padding: 10px 14px; }
+      .shell { padding: 16px 14px 48px; }
+      .viewer-cards { position: static; width: 100%; max-height: none; margin-top: 12px; }
+      .viewer-frame { height: 420px; }
+    }
   </style>
 </head>
 <body>
+  <canvas id="ambientCanvas"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21v-8" />
+          <path d="M12 13 5.5 5.5" />
+          <path d="M12 13 18.5 5.5" />
+          <circle cx="5.5" cy="5.5" r="1.5" fill="currentColor" />
+          <circle cx="18.5" cy="5.5" r="1.5" fill="currentColor" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">ENHANCED ABCAN</div>
+        <div class="brand-sub">ΔΔG TELEMETRY SUITE</div>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Primary">
+      <button class="nav-btn active" data-route="home">Home</button>
+      <button class="nav-btn" data-route="predict">Predict</button>
+      <button class="nav-btn" data-route="viewer">3D Complex</button>
+      <button class="nav-btn" data-route="lab">Mutation Lab</button>
+      <button class="nav-btn" data-route="diagnostics">Diagnostics</button>
+    </nav>
+
+    <div class="top-status">
+      <span id="topComplexPill" class="pill">No PDB loaded</span>
+      <span id="topHealthPill" class="pill"><span id="healthDot" class="dot"></span><span id="healthText">CHECKING API…</span></span>
+      <button id="top3dBtn" class="pill accent clickable" title="Jump to 3D Complex">3D</button>
+      <button id="refreshBtn" class="pill clickable" title="Refresh API & Diagnostics">↻</button>
+    </div>
+  </header>
+
   <main class="shell">
-    <h1>Enhanced abCAN</h1>
-    <p class="subtitle">Predict antibody–antigen mutation affinity change (ΔΔG)</p>
-    <section class="card">
-      <div class="row">
-        <div><label for="pdb">Wild-type complex PDB</label><input id="pdb" type="file" accept=".pdb,.ent,.txt" /></div>
-        <div><label>Backend status</label><div id="health" class="status warn">Checking backend…</div></div>
+    <!-- ==================== HOME VIEW ==================== -->
+    <section id="view-home" class="view">
+      <div class="hero-card">
+        <div class="micro-badge">ANTIBODY–ANTIGEN BINDING AFFINITY (ΔΔG) WORKBENCH</div>
+        <h1 class="hero-title">Understand How Mutations Reshape Antibody–Antigen Binding — Before Going to the Lab</h1>
+        <p class="hero-sub">
+          Enhanced abCAN connects this structural browser SPA (<code>frontend.html</code>) to a FastAPI inference engine
+          (<code>backend.py</code>) running a frozen pre-trained <code>abCAN</code> decoder (<code>ckpt/pre-trained_model.pt</code>)
+          and an ensemble residual head (<code>ckpt/available_egn_best_model.pt</code>, α = 1.0).
+        </p>
+        <div class="hero-cta">
+          <button id="homeLaunchPredict" class="btn btn-primary btn-hero" type="button">Launch Predictor →</button>
+          <button id="homeTry1AHW" class="btn btn-hero" type="button">Try Sample Complex (1AHW)</button>
+          <button id="homeOpen3D" class="btn btn-hero" type="button">Explore 3D Complex</button>
+        </div>
+        <div class="hero-telemetry">
+          <div class="hero-stat">
+            <div id="homeStatArch" class="hero-stat-val">Linear_Pooled_Biophys</div>
+            <div class="hero-stat-lbl">BEST CV HEAD (+12 BIOPHYS &amp; 3D GEO)</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-val">N = 1,012 (24 Clusters)</div>
+            <div class="hero-stat-lbl">5-FOLD 70% HOMOLOGY CV (SKEMPI + AB-BIND)</div>
+          </div>
+          <div class="hero-stat">
+            <div id="homeStatRmse" class="hero-stat-val">1.2069 → 1.0112</div>
+            <div class="hero-stat-lbl">CV RMSE (-16.21%, r: 0.770 → 0.794)</div>
+          </div>
+          <div class="hero-stat">
+            <div id="homeStatDevice" class="hero-stat-val">Checking API…</div>
+            <div class="hero-stat-lbl">LIVE FASTAPI BACKEND</div>
+          </div>
+        </div>
       </div>
-      <div id="pdbSummary" class="muted" style="margin-top:12px"></div>
-    </section>
-    <section class="card">
-      <div class="grid">
-        <div><label for="chains">Chains</label><input id="chains" value="HL_A" placeholder="HL_A" /><div class="muted">Antibody chains before “_”; antigen chains after it.</div></div>
-        <div><label for="mutation">Mutations</label><input id="mutation" placeholder="VH50T,EH64K,QL28S" /><div class="muted">Original amino acid + chain + position + new amino acid.</div></div>
+
+      <div class="home-section-title">01 · OUR GOAL</div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-head"><span class="card-title">FAST COMPUTATIONAL PRE-SCREENING</span></div>
+          <p style="margin:0;color:var(--muted);font-size:13px;">
+            Estimate mutation-induced ΔΔG in seconds directly from <code>.pdb</code> structures before costly SPR/BLI wet-lab testing.
+          </p>
+        </div>
+        <div class="card" style="margin-top:0;">
+          <div class="card-head"><span class="card-title">BIOPHYSICAL &amp; 3D INTERFACE CALIBRATION</span></div>
+          <p style="margin:0;color:var(--muted);font-size:13px;">
+            Keep the <code>abCAN</code> decoder frozen and calibrate error using pooled features, 12 biophysical deltas (<code>Δhydrophobicity</code>, <code>Δvolume</code>, <code>Δcharge</code>, <code>Δaromaticity</code>), and <code>5 Å / 8 Å</code> Cα interface contacts.
+          </p>
+        </div>
+        <div class="card" style="margin-top:0;">
+          <div class="card-head"><span class="card-title">LEAKAGE-SAFE TRANSPARENCY</span></div>
+          <p style="margin:0;color:var(--muted);font-size:13px;">
+            Evaluated with 5-fold 70%-identity homology-clustered CV (<code>N = 1,012</code> SKEMPI 2.0 + AB-Bind) and zero-shot external assays (<code>HER2 SPR N=420</code>, <code>CR6261-H1 N=1,673</code>), without requiring PROXiMATE.
+          </p>
+        </div>
+      </div>
+
+      <div class="home-section-title">02 · HOW MUTATIONS AFFECT ANTIBODY–ANTIGEN BINDING</div>
+      <p class="muted-line" style="margin:0 0 10px;">
+        Binding across the ≤ 5.0 Å paratope–epitope interface depends on 3D side-chain packing, electrostatics, hydrogen bonding, and hydrophobic contacts. Amino-acid substitutions shift <code>ΔΔG = ΔG_mut − ΔG_wt</code>:
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">ΔΔG &lt; 0 KCAL/MOL</span>
+            <span class="impact-pill stab">▼ STABILIZING</span>
+          </div>
+          <p style="margin:0;color:var(--muted);font-size:13px;">
+            Stronger / tighter binding — candidates for affinity maturation (e.g., <code>1MLC</code> biological copy <code>AB_E</code>: <code>-2.920 kcal/mol</code>).
+          </p>
+        </div>
+        <div class="card" style="margin-top:0;">
+          <div class="card-head">
+            <span class="card-title">ΔΔG ≈ 0 KCAL/MOL</span>
+            <span class="impact-pill neutral">• NEUTRAL</span>
+          </div>
+          <p style="margin:0;color:var(--muted);font-size:13px;">
+            Minimal net energetic disruption at the paratope–epitope interface; binding affinity remains close to wild-type.
+          </p>
+        </div>
+        <div class="card" style="margin-top:0;">
+          <div class="card-head">
+            <span class="card-title">ΔΔG &gt; 0 KCAL/MOL</span>
+            <span class="impact-pill destab">▲ DESTABILIZING</span>
+          </div>
+          <p style="margin:0;color:var(--muted);font-size:13px;">
+            Weakens binding via lost contacts or steric clashes (e.g., <code>1AHW</code> <code>TC110A,KC111A</code>: <code>+1.855 kcal/mol</code>).
+          </p>
+        </div>
+      </div>
+
+      <div class="home-section-title">03 · RUNTIME SYSTEM ARCHITECTURE OVERVIEW</div>
+      <div class="arch-strip">
+        <div class="arch-stage">
+          <div class="arch-stage-num">STAGE 1 · FRONTEND SPA</div>
+          <h4>Browser Workbench (<code>frontend.html</code>)</h4>
+          <p><code>Predict (#predict)</code> + Client PDB Parser (<code>Cα ≤ 5 Å contacts</code>) → <code>3D Complex (#viewer)</code>, <code>Mutation Lab (#lab)</code>, and <code>Diagnostics (#diagnostics)</code>.</p>
+        </div>
+        <div class="arch-stage">
+          <div class="arch-stage-num">STAGE 2 · FASTAPI BACKEND</div>
+          <h4>REST Service (<code>backend.py @ 127.0.0.1:8000</code>)</h4>
+          <p>Exposes <code>GET /</code>, <code>GET /health</code>, <code>GET /sample/{sample_id}</code> (<code>1AHW</code>, <code>2B2X</code>), <code>POST /predict</code>, and <code>GET /diagnostics</code>.</p>
+        </div>
+        <div class="arch-stage">
+          <div class="arch-stage-num">STAGE 3 · LOCAL ASSETS</div>
+          <h4>Data &amp; Checkpoints</h4>
+          <p>Sample PDBs (<code>data/1AHW.pdb</code>, <code>data/2B2X.pdb</code>), manifest (<code>data/abcan_training_manifest.json</code>), and weights (<code>ckpt/pre-trained_model.pt</code>, <code>ckpt/available_egn_best_model.pt</code>).</p>
+        </div>
+        <div class="arch-stage">
+          <div class="arch-stage-num">STAGE 4 · INFERENCE ENGINE</div>
+          <h4>Model Pipeline (<code>scripts/predict_utils.py</code>)</h4>
+          <p>Preprocessing (<code>Proteins</code>, <code>get_chains_dict</code>, <code>completize</code>) → frozen <code>Decoder</code> + residual head → blended <code>y_base + α · r_ens (kcal/mol)</code> JSON.</p>
+        </div>
+      </div>
+
+      <div class="home-section-title">04 · WHAT TO EXPECT (METRICS &amp; HONEST SCOPE)</div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><span class="card-title">VERIFIED BENCHMARK STRIP</span></div>
+          <div style="display:grid;gap:10px;font-size:12.5px;">
+            <div><strong>5-Fold Homology CV (N=1,012, 24 clusters):</strong> <code>Linear_Pooled_Biophys</code> improves all 4 metrics — RMSE <code>1.2069 → 1.0112</code> (<strong>-16.21%</strong>, <code>p = 5.53e-8</code>), MAE <code>0.5764 → 0.5171</code> (<strong>-10.29%</strong>), Pearson <code>r</code> <code>0.7702 → 0.7940</code> (<strong>+3.09%</strong>), Spearman <code>ρ</code> <code>0.8800 → 0.8818</code>.</div>
+            <div><strong>Zero-Shot External HER2 SPR (N=420):</strong> RMSE <code>3.3689 → 3.1904 kcal/mol</code> (<strong>-5.30%</strong>), MAE <code>2.8867 → 2.7340</code> (<strong>-5.29%</strong>).</div>
+            <div><strong>Zero-Shot External CR6261-H1 (N=1,673):</strong> <code>Proposed_MutLoc_Rank</code> reduces RMSE <code>1.1609 → 1.0493</code> (<strong>-9.61%</strong>) and MAE <code>0.9323 → 0.8105</code> (<strong>-13.06%</strong>).</div>
+          </div>
+        </div>
+        <div class="card" style="margin-top:0;">
+          <div class="card-head"><span class="card-title">HONEST SCOPE &amp; BUILT-IN SAFEGUARDS</span></div>
+          <p style="margin:0;color:var(--muted);font-size:13px;">
+            <code>Linear_Pooled_Biophys</code> excels on single/low-order mutations (SKEMPI 2.0 + AB-Bind, HER2 SPR), while on high-order multi-mutant DMS (~8 mutations/variant in <code>CR6261-H1</code>) additive biophysical sums can over-accumulate (<code>1.2370</code>) vs. <code>LayerNorm</code> mean-pooled <code>mut_feat</code> (<code>1.0493</code>). On external assays where frozen <code>abCAN</code> has low ranking signal, residual calibration improves RMSE/MAE without inventing ranking signal.
+          </p>
+        </div>
+      </div>
+
+      <div class="home-section-title">05 · WORKSPACE QUICK-LINKS</div>
+      <div class="quick-grid">
+        <button type="button" class="quick-card" data-go="predict">
+          <div class="qc-route">POST /predict</div>
+          <div class="qc-title">Predict</div>
+          <div class="qc-desc">Upload PDB, build mutations, compute Cα contacts, and run ΔΔG inference.</div>
+        </button>
+        <button type="button" class="quick-card" data-go="viewer">
+          <div class="qc-route">#complexCanvas</div>
+          <div class="qc-title">3D Complex</div>
+          <div class="qc-desc">Inspect Cα backbone ribbons, ≤5 Å interface nodes, and mutation focus.</div>
+        </button>
+        <button type="button" class="quick-card" data-go="lab">
+          <div class="qc-route">POST /predict (scan)</div>
+          <div class="qc-title">Mutation Lab</div>
+          <div class="qc-desc">Run Alanine, Aromatic, Charged, or full 19-AA site-saturation scans.</div>
+        </button>
+        <button type="button" class="quick-card" data-go="diagnostics">
+          <div class="qc-route">GET /diagnostics • /health</div>
+          <div class="qc-title">Diagnostics</div>
+          <div class="qc-desc">Live manifest metrics, checkpoint status, and statistical credibility tests.</div>
+        </button>
       </div>
     </section>
-    <section id="builder" class="card" hidden>
-      <h3 style="margin-top:0">Build a valid mutation</h3>
-      <div class="grid">
-        <div><label for="mutChain">Mutation chain</label><select id="mutChain"></select></div>
-        <div><label for="residue">Residue</label><select id="residue"></select></div>
-        <div><label for="target">New amino acid</label><select id="target"></select></div>
-        <div><label>&nbsp;</label><button id="addMutation" class="secondary">Add mutation</button></div>
+
+    <!-- ==================== PREDICT VIEW ==================== -->
+    <section id="view-predict" class="view" hidden>
+      <div class="view-head">
+        <div>
+          <div class="micro-badge">RESIDUAL-BLENDED ENHANCEMENTS</div>
+          <h1 class="page-title">AFFINITY PREDICTION</h1>
+        </div>
+        <div class="head-actions">
+          <button id="sample2B2X" class="btn btn-sm">Try Sample: 2B2X (HL_A)</button>
+          <button id="sample1AHW" class="btn btn-sm">Try Sample: 1AHW (AB_C)</button>
+        </div>
       </div>
-      <div id="available" class="muted" style="margin-top:12px"></div>
+
+      <div class="grid-2">
+        <!-- Left column -->
+        <div>
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">WILD-TYPE COMPLEX PDB</span>
+              <span id="pdbNameTag" class="card-meta">NO FILE</span>
+            </div>
+            <div id="dropzone" class="pdb-box">
+              <div>
+                <span id="pdbFileName" class="pdb-name">Drop or browse a .pdb complex</span>
+                <span id="pdbFileSize" class="pdb-size"></span>
+              </div>
+              <input id="pdbInput" type="file" accept=".pdb,.ent,.txt" hidden />
+              <button id="browseBtn" class="btn btn-sm" type="button">Browse PDB</button>
+            </div>
+            <div id="pdbStatus" class="status-banner" hidden></div>
+            <div id="pdbChainsNote" class="muted-line">Upload a wild-type PDB or load one of the real complexes above.</div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">BUILD A VALID MUTATION</span>
+            </div>
+
+            <label class="field-label" for="mutChain">Mutation chain</label>
+            <select id="mutChain" disabled><option>Load a PDB first</option></select>
+
+            <label class="field-label" for="mutResidue">Residue</label>
+            <select id="mutResidue" disabled><option>Load a PDB first</option></select>
+
+            <label class="field-label" for="mutTarget">New amino acid</label>
+            <select id="mutTarget" disabled><option>—</option></select>
+
+            <div style="margin-top: 10px;">
+              <button id="addMutBtn" class="btn btn-sm" type="button" disabled>Add mutation</button>
+            </div>
+
+            <label class="field-label" for="mutationsInput">Mutations</label>
+            <input id="mutationsInput" type="text" placeholder="e.g. VH50T,EH64K,QL28S" />
+            <div id="mutationChips" class="chips-wrap"></div>
+
+            <label class="field-label" for="chainsInput">Chains</label>
+            <input id="chainsInput" type="text" value="HL_A" placeholder="HL_A" />
+            <div class="muted-line">Antibody chains before “_”; antigen chains after it.</div>
+
+            <div class="muted-line" style="margin-top: 12px;">Chain sequence hotspots (click to view in 3D)</div>
+            <div id="hotspotStrip" class="hotspot-strip">
+              <span class="muted-line">Load a PDB to compute interface hotspots.</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="toggle-row">
+              <div>
+                <div style="font-weight: 700; font-size: 13px;">Use Trained Model Enhancements</div>
+                <div class="muted-line" style="margin-top: 2px;">Blends residual correction head with base abCAN (use_enhancements)</div>
+              </div>
+              <label class="switch">
+                <input id="useEnhancements" type="checkbox" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <label class="check-row">
+              <input id="compareBaseline" type="checkbox" />
+              <span>Also query Baseline abCAN for side-by-side delta</span>
+            </label>
+            <button id="predictBtn" class="btn btn-primary" type="button" disabled>PREDICT ΔΔG</button>
+            <div id="predictError" class="status-banner err" hidden></div>
+          </div>
+        </div>
+
+        <!-- Right column -->
+        <div>
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">PREDICTION OUTPUT</span>
+              <span id="predTimestamp" class="card-meta" style="color: var(--muted);">READY</span>
+            </div>
+            <div class="ddg-hero">
+              <div>
+                <span id="ddgValue" class="ddg-value">—</span>
+                <span class="ddg-unit">kcal/mol</span>
+              </div>
+              <span id="impactBadge" class="impact-pill neutral">AWAITING RUN</span>
+            </div>
+            <div id="baselineDeltaRow" class="muted-line" hidden></div>
+            <div class="muted-line">
+              Sign convention: ΔΔG &lt; 0 indicates stabilizing / tighter binding; ΔΔG &gt; 0 indicates destabilizing.
+            </div>
+            <div class="meta-grid">
+              <div>
+                <div id="outModel" class="metric-val">—</div>
+                <div class="metric-lbl">MODEL VARIANT</div>
+              </div>
+              <div>
+                <div id="outAlpha" class="metric-val">—</div>
+                <div class="metric-lbl">BLEND WEIGHT (α)</div>
+              </div>
+              <div>
+                <div id="outDevice" class="metric-val">—</div>
+                <div class="metric-lbl">COMPUTE DEVICE</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">STRUCTURAL CONTEXT (CLIENT-SIDE PDB METRICS)</span>
+            </div>
+            <div class="grid-3">
+              <div>
+                <div id="ctxBreakdown" class="metric-val" style="font-size: 12.5px;">—</div>
+                <div class="metric-lbl">CHAIN BREAKDOWN</div>
+              </div>
+              <div>
+                <div id="ctxContacts" class="metric-val big">—</div>
+                <div class="metric-lbl">Cα CONTACTS (≤5 Å)</div>
+              </div>
+              <div>
+                <div id="ctxMinDist" class="metric-val" style="font-size: 20px;">—</div>
+                <div class="metric-lbl">MIN AB–AG Cα DIST</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span class="card-title">RECENT SESSION RUNS</span>
+              <button id="exportCsvBtn" class="btn btn-sm" type="button" disabled>Export CSV</button>
+            </div>
+            <div style="overflow-x: auto;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>COMPLEX</th>
+                    <th>MUTATIONS</th>
+                    <th>ΔΔG (KCAL/MOL)</th>
+                    <th>IMPACT</th>
+                  </tr>
+                </thead>
+                <tbody id="historyBody">
+                  <tr><td colspan="4" style="color: var(--muted);">No predictions run in this session yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
-    <section class="card">
-      <label><input id="enhancements" type="checkbox" checked style="width:auto;margin-right:8px" />Use trained model enhancements</label>
-      <button id="predict" disabled>Predict ΔΔG</button>
-      <div id="message"></div>
+
+    <!-- ==================== 3D COMPLEX VIEW ==================== -->
+    <section id="view-viewer" class="view" hidden>
+      <div class="view-head">
+        <div>
+          <div class="micro-badge">INTERACTIVE PDB Cα / INTERFACE VIEWPORT</div>
+          <h1 class="page-title">3D ANTIBODY–ANTIGEN COMPLEX</h1>
+        </div>
+        <div class="muted-line">Drag to rotate • Scroll to zoom • Click a residue node to focus</div>
+      </div>
+
+      <div class="viewer-frame">
+        <canvas id="complexCanvas"></canvas>
+        <div id="viewerEmpty" class="viewer-overlay-empty">
+          <div>
+            <div style="font-weight: 700; font-size: 15px; color: var(--text);">No PDB structure loaded</div>
+            <div class="muted-line">Upload a PDB or click a sample on the Predict tab to render its 3D Cα complex.</div>
+          </div>
+        </div>
+        <div id="viewerMutCards" class="viewer-cards"></div>
+        <div class="viewer-toolbar">
+          <button id="btnAutoRotate" class="btn btn-sm btn-active" type="button">Auto-Rotate 3D</button>
+          <button id="btnRibbon" class="btn btn-sm btn-active" type="button">Backbone Ribbon</button>
+          <button id="btnSpacefill" class="btn btn-sm" type="button">Spacefill Glow</button>
+          <button id="btnInterface" class="btn btn-sm btn-active" type="button">Highlight Interface ≤5 Å</button>
+          <button id="btnResetCam" class="btn btn-sm" type="button">Reset Camera</button>
+          <button id="btnExportPng" class="btn btn-sm" type="button">Export PNG</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MUTATION LAB VIEW ==================== -->
+    <section id="view-lab" class="view" hidden>
+      <div class="view-head">
+        <div>
+          <div class="micro-badge">LIVE BACKEND SATURATION SCANNER</div>
+          <h1 class="page-title">MUTATION LAB</h1>
+        </div>
+        <div class="muted-line">Executes real POST /predict evaluations for each target amino acid</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><span class="card-title">SCAN CONFIGURATION</span></div>
+          <label class="field-label" for="labChain">Chain</label>
+          <select id="labChain" disabled><option>Load a PDB first</option></select>
+
+          <label class="field-label" for="labResidue">Target Residue</label>
+          <select id="labResidue" disabled><option>Load a PDB first</option></select>
+
+          <label class="field-label" for="labPreset">Substitution Set</label>
+          <select id="labPreset">
+            <option value="A">Alanine Scan (A)</option>
+            <option value="FWY">Aromatic Scan (F, W, Y)</option>
+            <option value="DEKR">Charged Scan (D, E, K, R)</option>
+            <option value="ALL">Full Saturation (All 19 Amino Acids)</option>
+          </select>
+
+          <div style="margin-top: 14px;">
+            <button id="runLabBtn" class="btn btn-primary" type="button" disabled>RUN MUTATION SCAN</button>
+          </div>
+          <div id="labStatus" class="status-banner" hidden></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">SCAN RESULTS (ΔΔG KCAL/MOL)</span>
+            <button id="exportLabCsv" class="btn btn-sm" type="button" disabled>Export CSV</button>
+          </div>
+          <div id="labChart" style="margin-bottom: 14px;">
+            <div class="muted-line">Run a scan to visualize real ΔΔG effects across substitutions.</div>
+          </div>
+          <div style="overflow-x: auto;">
+            <table class="data-table">
+              <thead>
+                <tr><th>MUTATION</th><th>ΔΔG (KCAL/MOL)</th><th>IMPACT</th><th>ALPHA</th></tr>
+              </thead>
+              <tbody id="labBody">
+                <tr><td colspan="4" style="color: var(--muted);">No scan results yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== DIAGNOSTICS VIEW ==================== -->
+    <section id="view-diagnostics" class="view" hidden>
+      <div class="view-head">
+        <div>
+          <div class="micro-badge">LIVE MANIFEST &amp; HEALTH TELEMETRY</div>
+          <h1 class="page-title">MODEL DIAGNOSTICS</h1>
+        </div>
+        <div class="muted-line">Live from GET /diagnostics (data/abcan_training_manifest.json)</div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">ACTIVE INFERENCE ARCHITECTURE &amp; CHECKPOINTS</span>
+        </div>
+        <div class="pipeline-flow">
+          <div class="pipe-node">Wild-Type PDB + Mutant Graph</div>
+          <span class="pipe-arrow">→</span>
+          <div class="pipe-node">Base Decoder ( <code id="diagBaseCkpt">pre-trained_model.pt</code> )</div>
+          <span class="pipe-arrow">→</span>
+          <div class="pipe-node">Residual Head ( <code id="diagResCkpt">available_egn_best_model.pt</code> )</div>
+          <span class="pipe-arrow">→</span>
+          <div class="pipe-node final">Blended ΔΔG (kcal/mol)</div>
+        </div>
+        <div id="diagArchSub" class="muted-line">Loading manifest from GET /diagnostics…</div>
+      </div>
+
+      <div class="grid-3" style="margin-top: 14px;">
+        <div class="card">
+          <div class="card-head"><span id="diagTestTitle" class="card-title">UNTOUCHED TEST SET</span></div>
+          <div class="diag-stat-grid">
+            <div>
+              <div id="diagRmse" class="diag-num">—</div>
+              <div id="diagRmseSub" class="metric-lbl">ENHANCED RMSE</div>
+            </div>
+            <div>
+              <div id="diagMae" class="diag-num">—</div>
+              <div id="diagMaeSub" class="metric-lbl">ENHANCED MAE</div>
+            </div>
+            <div>
+              <div id="diagSpearman" class="diag-num white">—</div>
+              <div class="metric-lbl">SPEARMAN ρ</div>
+            </div>
+            <div>
+              <div id="diagPearson" class="diag-num white">—</div>
+              <div class="metric-lbl">PEARSON R</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><span class="card-title">STATISTICAL CREDIBILITY</span></div>
+          <div style="margin-top: 4px;">
+            <div id="diagPairedP" class="diag-num">—</div>
+            <div id="diagPairedSub" class="metric-lbl">PAIRED T-TEST</div>
+          </div>
+          <div style="margin-top: 14px;">
+            <div id="diagWilcoxonP" class="diag-num">—</div>
+            <div class="metric-lbl">WILCOXON SIGNED-RANK TEST</div>
+          </div>
+          <div style="margin-top: 14px;">
+            <span id="diagCredBadge" class="impact-pill neutral">CHECKING…</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><span class="card-title">DATASET SPLIT &amp; LIVE HEALTH</span></div>
+          <div id="diagSplitInfo" style="display: grid; gap: 9px; font-size: 12.5px;">
+            <div class="muted-line">Loading dataset split…</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 14px;">
+        <div class="card-head">
+          <span class="card-title">5-FOLD HOMOLOGY-CLUSTERED CV &amp; ZERO-SHOT EXTERNAL BENCHMARK (LIVE FROM GET /diagnostics)</span>
+          <span id="diagPaperBadge" class="card-meta">SKEMPI 2.0 + AB-BIND (N=1,012)</span>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="data-table">
+            <thead>
+              <tr><th>BENCHMARK / MODEL</th><th>RMSE (KCAL/MOL)</th><th>MAE (KCAL/MOL)</th><th>PEARSON r</th><th>SPEARMAN ρ</th></tr>
+            </thead>
+            <tbody id="diagPaperBody">
+              <tr><td colspan="5" style="color: var(--muted);">Loading paper benchmark telemetry…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
   </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
   <script>
-    const aa3={ALA:'A',ARG:'R',ASN:'N',ASP:'D',CYS:'C',GLN:'Q',GLU:'E',GLY:'G',HIS:'H',ILE:'I',LEU:'L',LYS:'K',MET:'M',PHE:'F',PRO:'P',SER:'S',THR:'T',TRP:'W',TYR:'Y',VAL:'V'};
-    const aa='ACDEFGHIKLMNPQRSTVWY'.split(''); let residuesByChain={}; const $=id=>document.getElementById(id);
-    const setMessage=(text,kind='warn')=>{const e=$('message');e.textContent=text;e.className=text?`status ${kind}`:'';};
-    async function health(){try{const r=await fetch('/health'),d=await r.json();$('health').textContent=`Backend connected (device: ${d.device})`;$('health').className='status ok';}catch(_){$('health').textContent='Backend offline';$('health').className='status error';}}
-    function parsePdb(text){const out={},seen=new Set();for(const line of text.split(/\r?\n/)){const rec=line.slice(0,6).trim();if(rec!=='ATOM'&&rec!=='HETATM')continue;const one=aa3[line.slice(17,20).trim().toUpperCase()];const chain=(line[21]||'').trim();const number=line.slice(22,26).trim();const insertion=(line[26]||'').trim();if(!one||!chain||!number)continue;const key=`${chain}|${number}|${insertion}`;if(seen.has(key))continue;seen.add(key);(out[chain]||=[]).push({aa:one,number:Number(number),insertion});}return out;}
-    function chainGuess(chains){const ab=chains.filter(c=>c==='H'||c==='L'),ag=chains.filter(c=>!ab.includes(c));if(!ab.length||!ag.length)return chains.length>1?`${chains.slice(0,-1).join('')}_${chains.at(-1)}`:`${chains[0]}_${chains[0]}`;return `${ab.join('')}_${ag.join('')}`;}
-    function refreshResidues(){const c=$('mutChain').value,l=residuesByChain[c]||[];$('residue').innerHTML=l.map((r,i)=>`<option value="${i}">${r.aa}${r.number}${r.insertion}</option>`).join('');refreshTargets();}
-    function refreshTargets(){const c=$('mutChain').value,r=(residuesByChain[c]||[])[$('residue').value];$('target').innerHTML=aa.filter(x=>!r||x!==r.aa).map(x=>`<option>${x}</option>`).join('');}
-    $('pdb').addEventListener('change',async()=>{const f=$('pdb').files[0];if(!f)return;try{residuesByChain=parsePdb(await f.text());const chains=Object.keys(residuesByChain).sort(),count=Object.values(residuesByChain).reduce((n,x)=>n+x.length,0);if(!chains.length)throw Error('No standard amino-acid residues found.');$('chains').value=chainGuess(chains);$('pdbSummary').textContent=`Detected ${chains.length} chains (${chains.join(', ')}) and ${count} residues.`;$('mutChain').innerHTML=chains.map(c=>`<option>${c}</option>`).join('');$('builder').hidden=false;$('available').textContent=`Available chains: ${chains.join(', ')}`;refreshResidues();$('predict').disabled=false;setMessage('','ok');}catch(e){$('builder').hidden=true;$('predict').disabled=true;setMessage(e.message,'error');}});
-    $('mutChain').addEventListener('change',refreshResidues);$('residue').addEventListener('change',refreshTargets);
-    $('addMutation').addEventListener('click',()=>{const c=$('mutChain').value,r=(residuesByChain[c]||[])[$('residue').value],m=`${r.aa}${c}${r.number}${r.insertion}${$('target').value}`,x=$('mutation').value.split(',').map(v=>v.trim()).filter(Boolean);if(!x.includes(m))x.push(m);$('mutation').value=x.join(',');setMessage(`Added ${m}`,'ok');});
-    $('predict').addEventListener('click',async()=>{const f=$('pdb').files[0],chains=$('chains').value.trim(),mutation=$('mutation').value.trim();if(!f||!chains||!mutation){setMessage('Upload a PDB and enter at least one mutation.','error');return;}const form=new FormData();form.append('pdb_file',f);form.append('chains_info',chains);form.append('mutation_info',mutation);form.append('use_enhancements',$('enhancements').checked?'true':'false');$('predict').disabled=true;setMessage('Running prediction…');try{const r=await fetch('/predict',{method:'POST',body:form}),d=await r.json();if(!r.ok)throw Error(d.detail||`HTTP ${r.status}`);$('message').innerHTML=`<div class="status ok"><div class="result">Predicted ΔΔG: ${Number(d.ddg).toFixed(3)} ${d.unit||'kcal/mol'}</div><div class="muted">${d.model||'enhanced-abcan'} · ${d.device||'unknown'} · α=${d.alpha??0}</div></div>`;}catch(e){setMessage(`Prediction failed: ${e.message}`,'error');}finally{$('predict').disabled=false;}});health();
+    const AA3 = {
+      ALA:'A', ARG:'R', ASN:'N', ASP:'D', CYS:'C', GLN:'Q', GLU:'E', GLY:'G', HIS:'H', ILE:'I',
+      LEU:'L', LYS:'K', MET:'M', PHE:'F', PRO:'P', SER:'S', THR:'T', TRP:'W', TYR:'Y', VAL:'V'
+    };
+    const AA_ALL = 'ACDEFGHIKLMNPQRSTVWY'.split('');
+    const CHAIN_COLORS = ['#38bdf8', '#20d3b8', '#f59e0b', '#a78bfa', '#94a3b8', '#fb7185'];
+    const $ = id => document.getElementById(id);
+
+    const state = {
+      pdbFile: null,
+      pdbName: '',
+      pdbText: '',
+      residuesByChain: {},
+      caAtoms: [],
+      interfaceResidues: [],
+      sessionRuns: [],
+      labResults: [],
+      lastPrediction: null,
+      viewer: {
+        rotX: 0.35,
+        rotY: -0.55,
+        zoom: 1.0,
+        ribbon: true,
+        spacefill: false,
+        highlightInterface: true,
+        autoRotate: true,
+        focusKey: null,
+        projectedNodes: []
+      }
+    };
+
+    // ==================== GSAP ANIMATIONS ====================
+    function animateViewEntrance(route) {
+      if (!window.gsap) return;
+      const view = $(`view-${route}`);
+      if (!view) return;
+      const targets = view.querySelectorAll('.hero-card, .view-head, .card, .arch-stage, .quick-card, .viewer-frame');
+      gsap.killTweensOf(targets);
+      gsap.fromTo(
+        targets,
+        { opacity: 0, y: 18, rotateX: 4, transformPerspective: 900 },
+        { opacity: 1, y: 0, rotateX: 0, duration: 0.5, stagger: 0.045, ease: 'power3.out', clearProps: 'transform,opacity' }
+      );
+      if (route === 'diagnostics') {
+        const nodes = view.querySelectorAll('.pipe-node, .diag-num');
+        gsap.fromTo(nodes, { scale: 0.94, opacity: 0.4 }, { scale: 1, opacity: 1, duration: 0.45, stagger: 0.06, ease: 'back.out(1.4)' });
+      }
+    }
+
+    function init3DCardTilts() {
+      if (!window.gsap) return;
+      document.querySelectorAll('.arch-stage, .quick-card').forEach(el => {
+        el.addEventListener('mousemove', e => {
+          const r = el.getBoundingClientRect();
+          const rx = ((e.clientY - r.top) / r.height - 0.5) * -9;
+          const ry = ((e.clientX - r.left) / r.width - 0.5) * 9;
+          gsap.to(el, { rotateX: rx, rotateY: ry, y: -3, transformPerspective: 800, duration: 0.25, ease: 'power2.out' });
+        });
+        el.addEventListener('mouseleave', () => {
+          gsap.to(el, { rotateX: 0, rotateY: 0, y: 0, duration: 0.45, ease: 'power3.out' });
+        });
+      });
+    }
+
+    // ==================== ROUTING ====================
+    const ROUTES = ['home', 'predict', 'viewer', 'lab', 'diagnostics'];
+    function setRoute(route) {
+      const r = ROUTES.includes(route) ? route : 'home';
+      ROUTES.forEach(name => {
+        $(`view-${name}`).hidden = name !== r;
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.route === r);
+      });
+      if (window.location.hash !== `#${r}`) {
+        history.replaceState(null, '', `#${r}`);
+      }
+      if (r === 'viewer') {
+        resizeViewerCanvas();
+        render3D();
+      }
+      animateViewEntrance(r);
+    }
+    const goPage = setRoute;
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => setRoute(btn.dataset.route));
+    });
+    document.querySelectorAll('.quick-card[data-go]').forEach(card => {
+      card.addEventListener('click', () => goPage(card.dataset.go));
+    });
+    $('homeLaunchPredict').addEventListener('click', () => goPage('predict'));
+    $('homeTry1AHW').addEventListener('click', async () => {
+      await loadSample('1AHW');
+      goPage('predict');
+    });
+    $('homeOpen3D').addEventListener('click', async () => {
+      if (!state.pdbFile) await loadSample('1AHW');
+      goPage('viewer');
+    });
+    $('top3dBtn').addEventListener('click', () => setRoute('viewer'));
+    window.addEventListener('hashchange', () => setRoute(location.hash.replace('#', '')));
+
+    // ==================== 3D AMBIENT MOLECULAR CONSTELLATION ====================
+    (function initAmbient() {
+      const canvas = $('ambientCanvas');
+      const ctx = canvas.getContext('2d');
+      const phi = (1 + Math.sqrt(5)) / 2;
+      const rawIco = [
+        [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
+        [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
+        [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1]
+      ].map(v => {
+        const l = Math.hypot(v[0], v[1], v[2]);
+        return [v[0] / l, v[1] / l, v[2] / l];
+      });
+      const icoEdges = [];
+      for (let i = 0; i < rawIco.length; i++) {
+        for (let j = i + 1; j < rawIco.length; j++) {
+          const d = Math.hypot(rawIco[i][0] - rawIco[j][0], rawIco[i][1] - rawIco[j][1], rawIco[i][2] - rawIco[j][2]);
+          if (d < 1.15) icoEdges.push([i, j]);
+        }
+      }
+      const clusters = [
+        { x: 0.11, y: 0.25, r: 52, sx: 0.00035, sy: 0.00045, phase: 0.2 },
+        { x: 0.87, y: 0.29, r: 46, sx: -0.00028, sy: 0.00038, phase: 1.4 },
+        { x: 0.10, y: 0.76, r: 56, sx: 0.00024, sy: -0.00032, phase: 2.3 },
+        { x: 0.88, y: 0.77, r: 40, sx: -0.00036, sy: -0.00026, phase: 3.1 }
+      ];
+      let mouseX = 0, mouseY = 0;
+      window.addEventListener('mousemove', e => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 18;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 18;
+      });
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      function draw3DIco(c, t) {
+        const cx = c.x * canvas.width - mouseX * 0.6;
+        const cy = c.y * canvas.height - mouseY * 0.6;
+        const ax = t * c.sx + c.phase;
+        const ay = t * c.sy + c.phase * 0.7;
+        const cosX = Math.cos(ax), sinX = Math.sin(ax);
+        const cosY = Math.cos(ay), sinY = Math.sin(ay);
+        const proj = rawIco.map(([x, y, z]) => {
+          const x1 = x * cosY - z * sinY;
+          const z1 = x * sinY + z * cosY;
+          const y2 = y * cosX - z1 * sinX;
+          const z2 = y * sinX + z1 * cosX;
+          const p = 1 / (1 - z2 * 0.28);
+          return [cx + x1 * c.r * p, cy + y2 * c.r * p, z2];
+        });
+        ctx.lineWidth = 1;
+        for (const [i, j] of icoEdges) {
+          const avgZ = (proj[i][2] + proj[j][2]) * 0.5;
+          ctx.strokeStyle = `rgba(32, 211, 184, ${(0.12 + (avgZ + 1) * 0.08).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.moveTo(proj[i][0], proj[i][1]);
+          ctx.lineTo(proj[j][0], proj[j][1]);
+          ctx.stroke();
+        }
+        for (const [px, py, pz] of proj) {
+          ctx.fillStyle = `rgba(56, 189, 248, ${(0.28 + (pz + 1) * 0.25).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(px, py, pz > 0 ? 2.1 : 1.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function frame(t) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const c of clusters) draw3DIco(c, t);
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+
+    // ==================== HEALTH & DIAGNOSTICS ====================
+    async function refreshHealth() {
+      try {
+        const res = await fetch('/health');
+        const data = await res.json();
+        if (!res.ok) throw new Error('Health check failed');
+        $('healthDot').className = 'dot ok';
+        const devStr = String(data.device || 'cpu').toUpperCase();
+        $('healthText').textContent = `API ONLINE • ${devStr}`;
+        $('outDevice').textContent = data.device || 'cpu';
+        if ($('homeStatDevice')) $('homeStatDevice').textContent = `ONLINE (${devStr})`;
+      } catch (_) {
+        $('healthDot').className = 'dot err';
+        $('healthText').textContent = 'API OFFLINE';
+        if ($('homeStatDevice')) $('homeStatDevice').textContent = 'OFFLINE';
+      }
+    }
+
+    async function loadDiagnostics() {
+      try {
+        const res = await fetch('/diagnostics');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+        const m = data.manifest;
+        const test = m.untouched_test_evaluation;
+        const stats = test.statistical_tests;
+        const splits = m.splits;
+        const src = m.source_data;
+        const sel = m.selection;
+
+        $('diagBaseCkpt').textContent = (m.checkpoints.control_unmodified || 'ckpt/pre-trained_model.pt').split('/').pop();
+        $('diagResCkpt').textContent = (m.checkpoints.best_submission_model || 'ckpt/available_egn_best_model.pt').split('/').pop();
+        $('diagArchSub').textContent = `Winning candidate: ${sel.winning_candidate} (blend α=${sel.blend_alpha}) • Modules in scripts/model.py: EGNNLayer, CrossAttention, GatedFusion.`;
+        const pb = data.paper_benchmark || {};
+        const bio = pb.biophys_linear;
+        const rcv = pb.ranking_cv;
+        if (bio && bio.skempi_oof) {
+          const b = bio.skempi_oof.baseline;
+          const n = bio.skempi_oof.linear_pooled_biophys;
+          if ($('homeStatRmse')) $('homeStatRmse').textContent = `${b.rmse.toFixed(4)} → ${n.rmse.toFixed(4)}`;
+          const rows = [
+            ['SKEMPI+AB-Bind CV (N=1,012) • Baseline abCAN', b],
+            ['SKEMPI+AB-Bind CV (N=1,012) • Linear_Pooled_Biophys', n],
+          ];
+          if (rcv && rcv.oof_summary && rcv.oof_summary.Pooled_Linear_MSE) {
+            rows.splice(1, 0, ['SKEMPI+AB-Bind CV (N=1,012) • Pooled_Linear_MSE', rcv.oof_summary.Pooled_Linear_MSE]);
+          }
+          if (bio.external && bio.external.HER2_SPR_420) {
+            rows.push(['External HER2 SPR (N=420) • Baseline abCAN', bio.external.HER2_SPR_420.baseline]);
+            rows.push(['External HER2 SPR (N=420) • Linear_Pooled_Biophys', bio.external.HER2_SPR_420.linear_pooled_biophys]);
+          }
+          if (rcv && rcv.external_zero_shot && rcv.external_zero_shot.CR6261_H1_1673) {
+            rows.push(['External CR6261-H1 (N=1,673) • Baseline abCAN', rcv.external_zero_shot.CR6261_H1_1673.baseline]);
+            rows.push(['External CR6261-H1 (N=1,673) • Proposed_MutLoc_Rank', rcv.external_zero_shot.CR6261_H1_1673.proposed]);
+          }
+          $('diagPaperBody').innerHTML = rows.map(([label, m]) => `
+            <tr>
+              <td>${label}</td>
+              <td>${Number(m.rmse).toFixed(4)}</td>
+              <td>${Number(m.mae).toFixed(4)}</td>
+              <td>${Number(m.pearson_r).toFixed(4)}</td>
+              <td>${Number(m.spearman_rho).toFixed(4)}</td>
+            </tr>
+          `).join('');
+        }
+
+        $('diagTestTitle').textContent = `UNTOUCHED TEST SET (${test.samples} SAMPLES)`;
+        $('diagRmse').textContent = Number(test.enhanced_model.rmse).toFixed(3);
+        $('diagRmseSub').textContent = `ENHANCED RMSE (VS ${Number(test.baseline.rmse).toFixed(3)})`;
+        $('diagMae').textContent = Number(test.enhanced_model.mae).toFixed(3);
+        $('diagMaeSub').textContent = `ENHANCED MAE (VS ${Number(test.baseline.mae).toFixed(3)})`;
+        $('diagSpearman').textContent = Number(test.enhanced_model.spearman_rho).toFixed(3);
+        $('diagPearson').textContent = Number(test.enhanced_model.pearson_r).toFixed(3);
+
+        $('diagPairedP').textContent = `p = ${Number(stats.paired_t_pvalue).toExponential(2)}`;
+        $('diagPairedSub').textContent = `PAIRED T-TEST (RMSE Δ: ${Number(test.deltas.rmse_delta).toFixed(3)})`;
+        $('diagWilcoxonP').textContent = `p = ${Number(stats.wilcoxon_pvalue).toExponential(2)}`;
+        $('diagCredBadge').textContent = `STATISTICALLY CREDIBLE: ${String(Boolean(stats.statistically_credible)).toUpperCase()}`;
+        $('diagCredBadge').className = `impact-pill ${stats.statistically_credible ? 'stab' : 'destab'}`;
+
+        $('diagSplitInfo').innerHTML = `
+          <div>Mapped Records: <strong>${src.mapped_records} / ${src.total_records}</strong></div>
+          <div>Dev Split: <strong>${splits.dev_complexes_count} complexes • ${splits.dev_samples} samples (${splits.dev_augmented_samples} aug)</strong></div>
+          <div>Held-Out Test: <strong>${(splits.test_complexes || []).length} complexes • ${splits.test_samples} samples</strong></div>
+          <div>API Endpoint: <strong>/health (${String(data.device).toUpperCase()})</strong></div>
+        `;
+      } catch (err) {
+        $('diagArchSub').textContent = `Failed to load diagnostics: ${err.message}`;
+      }
+    }
+
+    $('refreshBtn').addEventListener('click', () => {
+      refreshHealth();
+      loadDiagnostics();
+    });
+
+    // ==================== PDB PARSING & CLIENT STRUCTURAL METRICS ====================
+    function parsePdb(text) {
+      const residuesByChain = {};
+      const seenResidues = new Set();
+      const caByKey = new Map();
+
+      for (const line of text.split(/\r?\n/)) {
+        const rec = line.slice(0, 6).trim();
+        if (rec !== 'ATOM' && rec !== 'HETATM') continue;
+        const atomName = line.slice(12, 16).trim();
+        const one = AA3[line.slice(17, 20).trim().toUpperCase()];
+        const chain = (line[21] || '').trim();
+        const numStr = line.slice(22, 26).trim();
+        const ins = (line[26] || '').trim();
+        if (!one || !chain || !numStr) continue;
+
+        const key = `${chain}|${numStr}|${ins}`;
+        if (!seenResidues.has(key)) {
+          seenResidues.add(key);
+          (residuesByChain[chain] ||= []).push({
+            chain,
+            aa: one,
+            number: Number(numStr),
+            insertion: ins,
+            label: `${one}${numStr}${ins}`,
+            mutPrefix: `${one}${chain}${numStr}${ins}`,
+            key
+          });
+        }
+        if (atomName === 'CA' && !caByKey.has(key)) {
+          const x = parseFloat(line.slice(30, 38));
+          const y = parseFloat(line.slice(38, 46));
+          const z = parseFloat(line.slice(46, 54));
+          if (!Number.isNaN(x) && !Number.isNaN(y) && !Number.isNaN(z)) {
+            caByKey.set(key, { key, chain, aa: one, number: Number(numStr), insertion: ins, x, y, z });
+          }
+        }
+      }
+
+      const caAtoms = [];
+      for (const chain of Object.keys(residuesByChain)) {
+        for (const r of residuesByChain[chain]) {
+          const ca = caByKey.get(r.key);
+          if (ca) caAtoms.push(ca);
+        }
+      }
+      return { residuesByChain, caAtoms };
+    }
+
+    function guessChains(chains) {
+      const ab = chains.filter(c => c === 'H' || c === 'L');
+      const ag = chains.filter(c => !ab.includes(c));
+      if (!ab.length || !ag.length) {
+        return chains.length > 1 ? `${chains.slice(0, -1).join('')}_${chains.at(-1)}` : `${chains[0]}_${chains[0]}`;
+      }
+      return `${ab.join('')}_${ag.join('')}`;
+    }
+
+    function computeStructuralContext() {
+      const chains = Object.keys(state.residuesByChain).sort();
+      if (!chains.length) {
+        $('ctxBreakdown').textContent = '—';
+        $('ctxContacts').textContent = '—';
+        $('ctxMinDist').textContent = '—';
+        state.interfaceResidues = [];
+        renderHotspots();
+        return;
+      }
+
+      $('ctxBreakdown').textContent = chains.map(c => `${c}: ${state.residuesByChain[c].length}`).join(' • ');
+
+      const rawChains = $('chainsInput').value.trim();
+      const [abPart, agPart] = rawChains.includes('_') ? rawChains.split('_') : [rawChains, ''];
+      const abSet = new Set((abPart || '').split('').filter(Boolean));
+      const agSet = new Set((agPart || '').split('').filter(Boolean));
+
+      const abAtoms = state.caAtoms.filter(a => abSet.has(a.chain));
+      const agAtoms = state.caAtoms.filter(a => agSet.has(a.chain));
+
+      if (!abAtoms.length || !agAtoms.length) {
+        $('ctxContacts').textContent = '0';
+        $('ctxMinDist').textContent = 'N/A';
+        state.interfaceResidues = [];
+        renderHotspots();
+        return;
+      }
+
+      let contacts5 = 0;
+      let minDist = Infinity;
+      const partnerMinDist = new Map();
+
+      for (const a of abAtoms) {
+        let bestA = Infinity;
+        for (const b of agAtoms) {
+          const d = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+          if (d <= 5.0) contacts5++;
+          if (d < minDist) minDist = d;
+          if (d < bestA) bestA = d;
+          const prevB = partnerMinDist.get(b.key) ?? Infinity;
+          if (d < prevB) partnerMinDist.set(b.key, d);
+        }
+        partnerMinDist.set(a.key, bestA);
+      }
+
+      for (const atom of state.caAtoms) {
+        atom.partnerDist = partnerMinDist.get(atom.key) ?? null;
+        atom.isInterface = atom.partnerDist !== null && atom.partnerDist <= 5.0;
+      }
+
+      $('ctxContacts').textContent = String(contacts5);
+      $('ctxMinDist').textContent = Number.isFinite(minDist) ? `${minDist.toFixed(1)} Å` : 'N/A';
+
+      state.interfaceResidues = state.caAtoms
+        .filter(a => a.partnerDist !== null)
+        .sort((a, b) => a.partnerDist - b.partnerDist)
+        .slice(0, 36);
+      renderHotspots();
+      updateTopComplexPill();
+      render3DCards();
+      if (!$('view-viewer').hidden) render3D();
+    }
+
+    function updateTopComplexPill() {
+      if (!state.pdbName) {
+        $('topComplexPill').textContent = 'No PDB loaded';
+      } else {
+        $('topComplexPill').textContent = `${state.pdbName} • ${$('chainsInput').value.trim() || '?'}`;
+      }
+    }
+
+    function loadPdbText(text, filename, sizeBytes, overrideChains = null, overrideMutations = null) {
+      const { residuesByChain, caAtoms } = parsePdb(text);
+      const chains = Object.keys(residuesByChain).sort();
+      if (!chains.length) {
+        $('pdbStatus').textContent = 'No standard amino-acid residues found in this PDB.';
+        $('pdbStatus').className = 'status-banner err';
+        $('pdbStatus').hidden = false;
+        $('predictBtn').disabled = true;
+        return;
+      }
+
+      state.pdbText = text;
+      state.pdbName = filename;
+      state.pdbFile = new File([text], filename, { type: 'chemical/x-pdb' });
+      state.residuesByChain = residuesByChain;
+      state.caAtoms = caAtoms;
+
+      const totalRes = Object.values(residuesByChain).reduce((s, arr) => s + arr.length, 0);
+      $('pdbNameTag').textContent = filename.toUpperCase();
+      $('pdbFileName').textContent = filename;
+      $('pdbFileSize').textContent = `${(sizeBytes / 1024 / 1024).toFixed(2)} MB`;
+      $('pdbStatus').textContent = `Detected ${chains.length} chains and ${totalRes} residues.`;
+      $('pdbStatus').className = 'status-banner ok';
+      $('pdbStatus').hidden = false;
+      $('pdbChainsNote').textContent = `Available PDB chains: ${chains.join(', ')}`;
+
+      $('chainsInput').value = overrideChains || guessChains(chains);
+      if (overrideMutations !== null) {
+        $('mutationsInput').value = overrideMutations;
+      }
+
+      // Populate Predict builder & Mutation Lab selects
+      const chainOpts = chains.map(c => `<option value="${c}">${c}</option>`).join('');
+      $('mutChain').innerHTML = chainOpts;
+      $('mutChain').disabled = false;
+      $('mutResidue').disabled = false;
+      $('mutTarget').disabled = false;
+      $('addMutBtn').disabled = false;
+      $('predictBtn').disabled = false;
+
+      $('labChain').innerHTML = chainOpts;
+      $('labChain').disabled = false;
+      $('labResidue').disabled = false;
+      $('runLabBtn').disabled = false;
+
+      refreshBuilderResidues();
+      refreshLabResidues();
+      renderMutationChips();
+      computeStructuralContext();
+      resetCamera();
+    }
+
+    // ==================== FILE UPLOAD & SAMPLES ====================
+    $('browseBtn').addEventListener('click', () => $('pdbInput').click());
+    $('pdbInput').addEventListener('change', async () => {
+      const f = $('pdbInput').files[0];
+      if (!f) return;
+      loadPdbText(await f.text(), f.name, f.size);
+    });
+
+    const dz = $('dropzone');
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+    dz.addEventListener('drop', async e => {
+      e.preventDefault();
+      dz.classList.remove('drag');
+      const f = e.dataTransfer.files[0];
+      if (f) loadPdbText(await f.text(), f.name, f.size);
+    });
+
+    async function loadSample(sampleId) {
+      const cleanId = String(sampleId).replace(/\.pdb$/i, '').trim();
+      try {
+        const res = await fetch(`/sample/${cleanId}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        const filename = res.headers.get('X-Sample-Filename') || `${cleanId}.pdb`;
+        const chains = res.headers.get('X-Sample-Chains') || 'HL_A';
+        const mutations = res.headers.get('X-Sample-Mutations') || '';
+        loadPdbText(text, filename, new Blob([text]).size, chains, mutations);
+      } catch (err) {
+        $('pdbStatus').textContent = `Could not load sample ${cleanId}: ${err.message}`;
+        $('pdbStatus').className = 'status-banner err';
+        $('pdbStatus').hidden = false;
+      }
+    }
+    $('sample2B2X').addEventListener('click', () => loadSample('2B2X'));
+    $('sample1AHW').addEventListener('click', () => loadSample('1AHW'));
+
+    // ==================== MUTATION BUILDER ====================
+    function refreshBuilderResidues() {
+      const c = $('mutChain').value;
+      const list = state.residuesByChain[c] || [];
+      $('mutResidue').innerHTML = list.map((r, i) => `<option value="${i}">${r.label}</option>`).join('');
+      refreshBuilderTargets();
+    }
+    function refreshBuilderTargets() {
+      const c = $('mutChain').value;
+      const r = (state.residuesByChain[c] || [])[$('mutResidue').value];
+      $('mutTarget').innerHTML = AA_ALL.filter(x => !r || x !== r.aa).map(x => `<option value="${x}">${x}</option>`).join('');
+    }
+    $('mutChain').addEventListener('change', refreshBuilderResidues);
+    $('mutResidue').addEventListener('change', refreshBuilderTargets);
+
+    function getMutationList() {
+      return $('mutationsInput').value.split(',').map(s => s.trim()).filter(Boolean);
+    }
+
+    function renderMutationChips() {
+      const muts = getMutationList();
+      $('mutationChips').innerHTML = muts.map((m, idx) =>
+        `<span class="mut-chip">${m}<button type="button" data-idx="${idx}" title="Remove">×</button></span>`
+      ).join('');
+      $('mutationChips').querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const list = getMutationList();
+          list.splice(Number(btn.dataset.idx), 1);
+          $('mutationsInput').value = list.join(',');
+          renderMutationChips();
+          render3DCards();
+          if (!$('view-viewer').hidden) render3D();
+        });
+      });
+      render3DCards();
+    }
+
+    $('addMutBtn').addEventListener('click', () => {
+      const c = $('mutChain').value;
+      const r = (state.residuesByChain[c] || [])[$('mutResidue').value];
+      if (!r) return;
+      const mut = `${r.aa}${c}${r.number}${r.insertion}${$('mutTarget').value}`;
+      const list = getMutationList();
+      if (!list.includes(mut)) list.push(mut);
+      $('mutationsInput').value = list.join(',');
+      renderMutationChips();
+    });
+
+    $('mutationsInput').addEventListener('input', renderMutationChips);
+    $('chainsInput').addEventListener('input', computeStructuralContext);
+
+    function renderHotspots() {
+      if (!state.interfaceResidues.length) {
+        $('hotspotStrip').innerHTML = '<span class="muted-line">No Ab–Ag Cα interface hotspots detected for current chains.</span>';
+        return;
+      }
+      $('hotspotStrip').innerHTML = state.interfaceResidues.map(a =>
+        `<button type="button" class="hotspot-chip" data-key="${a.key}" title="${a.partnerDist.toFixed(1)} Å to partner">${a.aa}${a.chain}${a.number}${a.insertion}</button>`
+      ).join('');
+      $('hotspotStrip').querySelectorAll('.hotspot-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.viewer.focusKey = btn.dataset.key;
+          setRoute('viewer');
+        });
+      });
+    }
+
+    // ==================== PREDICTION API ====================
+    async function callPredictApi(chains, mutation, useEnhancements) {
+      const form = new FormData();
+      form.append('pdb_file', state.pdbFile);
+      form.append('chains_info', chains);
+      form.append('mutation_info', mutation);
+      form.append('use_enhancements', useEnhancements ? 'true' : 'false');
+      const res = await fetch('/predict', { method: 'POST', body: form });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+      return data;
+    }
+
+    $('predictBtn').addEventListener('click', async () => {
+      const chains = $('chainsInput').value.trim();
+      const mutation = $('mutationsInput').value.trim();
+      $('predictError').hidden = true;
+      if (!state.pdbFile || !chains || !mutation) {
+        $('predictError').textContent = 'Load a PDB, specify Chains, and add at least one mutation.';
+        $('predictError').hidden = false;
+        return;
+      }
+
+      const useEnh = $('useEnhancements').checked;
+      const compareBase = $('compareBaseline').checked;
+      $('predictBtn').disabled = true;
+      $('predictBtn').textContent = 'RUNNING PREDICTION…';
+      const t0 = performance.now();
+
+      try {
+        const res = await callPredictApi(chains, mutation, useEnh);
+        let baseRes = null;
+        if (compareBase && useEnh) {
+          baseRes = await callPredictApi(chains, mutation, false);
+        }
+        const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
+        const ddg = Number(res.ddg);
+        const isDestab = ddg > 0;
+
+        state.lastPrediction = {
+          complex: `${state.pdbName} (${chains})`,
+          mutations: mutation,
+          ddg,
+          isDestab
+        };
+
+        $('predTimestamp').textContent = `${new Date().toLocaleTimeString()} (${elapsed}s)`;
+        if (window.gsap) {
+          const counter = { val: 0 };
+          gsap.to(counter, {
+            val: ddg,
+            duration: 0.65,
+            ease: 'power2.out',
+            onUpdate: () => { $('ddgValue').textContent = counter.val.toFixed(3); }
+          });
+          gsap.fromTo('#impactBadge', { scale: 0.8, opacity: 0.4 }, { scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(1.8)' });
+        } else {
+          $('ddgValue').textContent = ddg.toFixed(3);
+        }
+        $('impactBadge').textContent = isDestab ? 'DESTABILIZING' : 'STABILIZING';
+        $('impactBadge').className = `impact-pill ${isDestab ? 'destab' : 'stab'}`;
+        $('outModel').textContent = res.model || (useEnh ? 'residual-blended-abcan' : 'baseline-abcan');
+        $('outAlpha').textContent = Number(res.alpha ?? 0).toFixed(2);
+        $('outDevice').textContent = res.device || 'cpu';
+
+        if (baseRes) {
+          const baseDdg = Number(baseRes.ddg);
+          const delta = ddg - baseDdg;
+          $('baselineDeltaRow').textContent = `Baseline abCAN: ${baseDdg.toFixed(3)} kcal/mol • Residual delta: ${delta >= 0 ? '+' : ''}${delta.toFixed(3)} kcal/mol`;
+          $('baselineDeltaRow').hidden = false;
+        } else {
+          $('baselineDeltaRow').hidden = true;
+        }
+
+        state.sessionRuns.unshift(state.lastPrediction);
+        renderHistory();
+        render3DCards();
+      } catch (err) {
+        $('predictError').textContent = `Prediction failed: ${err.message}`;
+        $('predictError').hidden = false;
+      } finally {
+        $('predictBtn').disabled = false;
+        $('predictBtn').textContent = 'PREDICT ΔΔG';
+      }
+    });
+
+    function renderHistory() {
+      if (!state.sessionRuns.length) return;
+      $('exportCsvBtn').disabled = false;
+      $('historyBody').innerHTML = state.sessionRuns.map(r => `
+        <tr>
+          <td>${r.complex}</td>
+          <td>${r.mutations}</td>
+          <td>${r.ddg.toFixed(3)}</td>
+          <td><span class="impact-pill ${r.isDestab ? 'destab' : 'stab'}">${r.isDestab ? 'DESTABILIZING' : 'STABILIZING'}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    function downloadCsv(filename, headers, rows) {
+      const lines = [headers.join(','), ...rows.map(r => r.map(v => `"${String(v).replaceAll('"', '""')}"`).join(','))];
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    $('exportCsvBtn').addEventListener('click', () => {
+      downloadCsv(
+        'abcan_session_runs.csv',
+        ['Complex', 'Mutations', 'ddG_kcal_mol', 'Impact'],
+        state.sessionRuns.map(r => [r.complex, r.mutations, r.ddg.toFixed(4), r.isDestab ? 'DESTABILIZING' : 'STABILIZING'])
+      );
+    });
+
+    // ==================== 3D COMPLEX VIEWER ====================
+    function parseMutCode(code) {
+      const m = /^([A-Z])([A-Za-z0-9])(-?\d+[A-Za-z]?)([A-Z])$/.exec(code.trim().toUpperCase());
+      if (!m) return null;
+      const numMatch = /^(-?\d+)([A-Z]?)$/.exec(m[3]);
+      return {
+        raw: code.trim(),
+        wt: m[1],
+        chain: m[2],
+        number: Number(numMatch[1]),
+        insertion: numMatch[2] || '',
+        mut: m[4],
+        key: `${m[2]}|${numMatch[1]}|${numMatch[2] || ''}`
+      };
+    }
+
+    function render3DCards() {
+      const muts = getMutationList().map(parseMutCode).filter(Boolean);
+      const atomMap = new Map(state.caAtoms.map(a => [a.key, a]));
+      const predMap = {};
+      if (state.lastPrediction) {
+        predMap[state.lastPrediction.mutations] = state.lastPrediction.ddg;
+      }
+
+      $('viewerMutCards').innerHTML = muts.map(m => {
+        const atom = atomMap.get(m.key);
+        const distStr = atom && atom.partnerDist != null ? `${atom.partnerDist.toFixed(1)} Å to partner` : 'Residue not in PDB';
+        const ddgText = state.lastPrediction && state.lastPrediction.mutations === m.raw
+          ? `ΔΔG: ${state.lastPrediction.ddg.toFixed(3)} kcal/mol`
+          : 'Run Scan / Predict for ΔΔG';
+        const active = state.viewer.focusKey === m.key ? 'active' : '';
+        return `
+          <div class="viewer-mut-card ${active}" data-key="${m.key}">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong style="font-family:var(--mono);color:var(--accent);font-size:13px;">${m.raw}</strong>
+              <span style="font-family:var(--mono);font-size:11px;color:var(--muted);">${distStr}</span>
+            </div>
+            <div class="muted-line" style="margin-top:5px;">${ddgText}</div>
+          </div>
+        `;
+      }).join('');
+
+      $('viewerMutCards').querySelectorAll('.viewer-mut-card').forEach(card => {
+        card.addEventListener('click', () => {
+          state.viewer.focusKey = card.dataset.key;
+          render3DCards();
+          render3D();
+        });
+      });
+    }
+
+    function resizeViewerCanvas() {
+      const canvas = $('complexCanvas');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(300, Math.floor(rect.width));
+      canvas.height = Math.max(300, Math.floor(rect.height));
+    }
+    window.addEventListener('resize', () => {
+      if (!$('view-viewer').hidden) {
+        resizeViewerCanvas();
+        render3D();
+      }
+    });
+
+    function resetCamera() {
+      state.viewer.rotX = 0.35;
+      state.viewer.rotY = -0.55;
+      state.viewer.zoom = 1.0;
+      state.viewer.focusKey = null;
+      if (!$('view-viewer').hidden) render3D();
+    }
+
+    function render3D() {
+      const canvas = $('complexCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const atoms = state.caAtoms;
+      $('viewerEmpty').hidden = atoms.length > 0;
+      if (!atoms.length) return;
+
+      // Center coordinates
+      let cx = 0, cy = 0, cz = 0;
+      for (const a of atoms) { cx += a.x; cy += a.y; cz += a.z; }
+      cx /= atoms.length; cy /= atoms.length; cz /= atoms.length;
+
+      let maxR = 1;
+      for (const a of atoms) {
+        const r = Math.hypot(a.x - cx, a.y - cy, a.z - cz);
+        if (r > maxR) maxR = r;
+      }
+
+      const scale = (Math.min(W, H) * 0.36 / maxR) * state.viewer.zoom;
+      const cosY = Math.cos(state.viewer.rotY), sinY = Math.sin(state.viewer.rotY);
+      const cosX = Math.cos(state.viewer.rotX), sinX = Math.sin(state.viewer.rotX);
+
+      const chains = Object.keys(state.residuesByChain).sort();
+      const chainColorMap = {};
+      chains.forEach((c, idx) => { chainColorMap[c] = CHAIN_COLORS[idx % CHAIN_COLORS.length]; });
+
+      const muts = getMutationList().map(parseMutCode).filter(Boolean);
+      const mutKeys = new Map(muts.map(m => [m.key, m]));
+
+      const projByChain = {};
+      const projected = [];
+      for (const a of atoms) {
+        const dx = a.x - cx, dy = a.y - cy, dz = a.z - cz;
+        const x1 = dx * cosY - dz * sinY;
+        const z1 = dx * sinY + dz * cosY;
+        const y2 = dy * cosX - z1 * sinX;
+        const z2 = dy * sinX + z1 * cosX;
+        const persp = 1 / (1 - (z2 / (maxR * 4.5)));
+        const sx = W * 0.44 + x1 * scale * persp;
+        const sy = H * 0.50 + y2 * scale * persp;
+        const p = { ...a, sx, sy, z: z2, color: chainColorMap[a.chain] || '#38bdf8' };
+        (projByChain[a.chain] ||= []).push(p);
+        projected.push(p);
+      }
+      state.viewer.projectedNodes = projected;
+
+      // Backbone Ribbon
+      if (state.viewer.ribbon) {
+        for (const c of chains) {
+          const pts = projByChain[c] || [];
+          if (pts.length < 2) continue;
+          ctx.beginPath();
+          ctx.moveTo(pts[0].sx, pts[0].sy);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].sx, pts[i].sy);
+          ctx.strokeStyle = chainColorMap[c];
+          ctx.globalAlpha = 0.78;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // Spacefill / Interface highlight
+      const sorted = [...projected].sort((a, b) => a.z - b.z);
+      for (const p of sorted) {
+        const isMut = mutKeys.has(p.key);
+        const isFocus = state.viewer.focusKey === p.key;
+        if (state.viewer.spacefill) {
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, 4.2, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = 0.28;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        if (state.viewer.highlightInterface && p.isInterface) {
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#20d3b8';
+          ctx.globalAlpha = 0.55;
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+        if (isMut || isFocus) {
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, isFocus ? 8 : 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = isFocus ? '#20d3b8' : '#e2f8f5';
+          ctx.shadowColor = '#20d3b8';
+          ctx.shadowBlur = 14;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          const label = isMut ? mutKeys.get(p.key).raw : `${p.aa}${p.chain}${p.number}${p.insertion}`;
+          ctx.font = '700 11px monospace';
+          ctx.fillStyle = '#f1fbf9';
+          ctx.fillText(label, p.sx + 9, p.sy + 4);
+        }
+      }
+    }
+
+    // 3D Mouse interaction
+    let dragging = false, lastX = 0, lastY = 0;
+    $('complexCanvas').addEventListener('mousedown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+    window.addEventListener('mouseup', () => { dragging = false; });
+    window.addEventListener('mousemove', e => {
+      if (!dragging) return;
+      state.viewer.rotY += (e.clientX - lastX) * 0.008;
+      state.viewer.rotX += (e.clientY - lastY) * 0.008;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      render3D();
+    });
+    $('complexCanvas').addEventListener('wheel', e => {
+      e.preventDefault();
+      state.viewer.zoom = Math.max(0.35, Math.min(3.5, state.viewer.zoom * (e.deltaY > 0 ? 0.92 : 1.09)));
+      render3D();
+    }, { passive: false });
+    $('complexCanvas').addEventListener('click', e => {
+      const rect = $('complexCanvas').getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      let best = null, bestD = 18;
+      for (const n of state.viewer.projectedNodes) {
+        const d = Math.hypot(n.sx - mx, n.sy - my);
+        if (d < bestD) { bestD = d; best = n; }
+      }
+      if (best) {
+        state.viewer.focusKey = best.key;
+        render3DCards();
+        render3D();
+      }
+    });
+
+    $('btnAutoRotate').addEventListener('click', () => {
+      state.viewer.autoRotate = !state.viewer.autoRotate;
+      $('btnAutoRotate').classList.toggle('btn-active', state.viewer.autoRotate);
+    });
+    $('btnRibbon').addEventListener('click', () => {
+      state.viewer.ribbon = !state.viewer.ribbon;
+      $('btnRibbon').classList.toggle('btn-active', state.viewer.ribbon);
+      render3D();
+    });
+    $('btnSpacefill').addEventListener('click', () => {
+      state.viewer.spacefill = !state.viewer.spacefill;
+      $('btnSpacefill').classList.toggle('btn-active', state.viewer.spacefill);
+      render3D();
+    });
+    $('btnInterface').addEventListener('click', () => {
+      state.viewer.highlightInterface = !state.viewer.highlightInterface;
+      $('btnInterface').classList.toggle('btn-active', state.viewer.highlightInterface);
+      render3D();
+    });
+    $('btnResetCam').addEventListener('click', resetCamera);
+    $('btnExportPng').addEventListener('click', () => {
+      const url = $('complexCanvas').toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${state.pdbName || 'complex'}_3d.png`;
+      a.click();
+    });
+
+    // ==================== MUTATION LAB ====================
+    function refreshLabResidues() {
+      const c = $('labChain').value;
+      const list = state.residuesByChain[c] || [];
+      $('labResidue').innerHTML = list.map((r, i) => `<option value="${i}">${r.label}</option>`).join('');
+    }
+    $('labChain').addEventListener('change', refreshLabResidues);
+
+    $('runLabBtn').addEventListener('click', async () => {
+      if (!state.pdbFile) return;
+      const chains = $('chainsInput').value.trim();
+      const c = $('labChain').value;
+      const r = (state.residuesByChain[c] || [])[$('labResidue').value];
+      if (!r || !chains) return;
+
+      const preset = $('labPreset').value;
+      let targets = preset === 'ALL' ? AA_ALL : preset.split('');
+      targets = targets.filter(aa => aa !== r.aa);
+
+      $('runLabBtn').disabled = true;
+      $('labStatus').className = 'status-banner';
+      $('labStatus').hidden = false;
+      state.labResults = [];
+
+      try {
+        for (let i = 0; i < targets.length; i++) {
+          const mut = `${r.aa}${c}${r.number}${r.insertion}${targets[i]}`;
+          $('labStatus').textContent = `Evaluating ${mut} (${i + 1}/${targets.length})…`;
+          const res = await callPredictApi(chains, mut, $('useEnhancements').checked);
+          state.labResults.push({
+            mutation: mut,
+            ddg: Number(res.ddg),
+            alpha: Number(res.alpha ?? 0)
+          });
+          renderLabResults();
+        }
+        $('labStatus').textContent = `Completed ${targets.length} live evaluations.`;
+        $('labStatus').className = 'status-banner ok';
+      } catch (err) {
+        $('labStatus').textContent = `Scan interrupted: ${err.message}`;
+        $('labStatus').className = 'status-banner err';
+      } finally {
+        $('runLabBtn').disabled = false;
+      }
+    });
+
+    function renderLabResults() {
+      const rows = [...state.labResults].sort((a, b) => a.ddg - b.ddg);
+      $('exportLabCsv').disabled = rows.length === 0;
+      const maxAbs = Math.max(1, ...rows.map(r => Math.abs(r.ddg)));
+
+      $('labChart').innerHTML = rows.map(r => {
+        const pct = Math.min(100, (Math.abs(r.ddg) / maxAbs) * 100);
+        const color = r.ddg > 0 ? '#f43f5e' : '#22c55e';
+        return `
+          <div class="bar-row">
+            <span>${r.mutation}</span>
+            <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div>
+            <span style="text-align:right;">${r.ddg.toFixed(3)}</span>
+          </div>
+        `;
+      }).join('');
+
+      $('labBody').innerHTML = rows.map(r => {
+        const destab = r.ddg > 0;
+        return `
+          <tr>
+            <td>${r.mutation}</td>
+            <td>${r.ddg.toFixed(3)}</td>
+            <td><span class="impact-pill ${destab ? 'destab' : 'stab'}">${destab ? 'DESTABILIZING' : 'STABILIZING'}</span></td>
+            <td>${r.alpha.toFixed(2)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    $('exportLabCsv').addEventListener('click', () => {
+      downloadCsv(
+        'abcan_mutation_lab.csv',
+        ['Mutation', 'ddG_kcal_mol', 'Alpha'],
+        state.labResults.map(r => [r.mutation, r.ddg.toFixed(4), r.alpha.toFixed(2)])
+      );
+    });
+
+    // ==================== 3D AUTO-ROTATE & BOOTSTRAP ====================
+    (function start3DLoop() {
+      function tick() {
+        if (!$('view-viewer').hidden && state.viewer.autoRotate && !dragging && state.caAtoms.length) {
+          state.viewer.rotY += 0.0045;
+          render3D();
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+
+    init3DCardTilts();
+    setRoute(location.hash ? location.hash.replace('#', '') : 'home');
+    refreshHealth();
+    loadDiagnostics();
   </script>
 </body>
 </html>
