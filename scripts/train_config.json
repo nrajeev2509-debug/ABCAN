@@ -1,0 +1,48 @@
+{
+  "experiment_name": "abCAN_EGN_Reproducible_Training_Run",
+  "seed": 42,
+  "device": "auto",
+  "data": {
+    "source_file": "data/M305.csv",
+    "cache_file": "data/precomputed_baseline_data_308.pt",
+    "total_records": 308,
+    "unique_complexes": 34,
+    "test_complexes": ["1ahw", "1cz8", "3hfm", "1dqj"],
+    "test_samples": 53,
+    "development_complexes_count": 30,
+    "development_samples": 255,
+    "n_folds": 5,
+    "reverse_mutation_augmentation": {
+      "enabled_on_training_only": true,
+      "ddg_min": -2.0,
+      "ddg_max": 2.0
+    }
+  },
+  "model": {
+    "base_architecture": "abCAN_Decoder",
+    "hidden_size": 128,
+    "feature_dim": 128,
+    "use_enhancements": true,
+    "egnn_depth": 2,
+    "attention_heads": 4
+  },
+  "training": {
+    "candidates": [
+      {"name": "EGN_Linear_L2_5", "type": "linear", "weight_decay": 5.0, "lr": 0.001, "epochs": 25},
+      {"name": "EGN_Linear_L2_10", "type": "linear", "weight_decay": 10.0, "lr": 0.001, "epochs": 25},
+      {"name": "EGN_Linear_L2_25", "type": "linear", "weight_decay": 25.0, "lr": 0.001, "epochs": 25},
+      {"name": "EGN_Linear_L2_50", "type": "linear", "weight_decay": 50.0, "lr": 0.001, "epochs": 25},
+      {"name": "EGN_MLP_H16_wd1e-2", "type": "mlp", "hidden_dim": 16, "dropout": 0.2, "weight_decay": 0.01, "lr": 0.0001, "epochs": 20},
+      {"name": "EGN_MLP_H32_wd5e-3", "type": "mlp", "hidden_dim": 32, "dropout": 0.1, "weight_decay": 0.005, "lr": 0.0002, "epochs": 20},
+      {"name": "EGN_Ensemble_Linear_MLP", "type": "ensemble", "weight_decay": 10.0, "hidden_dim": 32, "dropout": 0.1, "lr": 0.0005, "epochs": 25}
+    ],
+    "alpha_grid": [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
+    "early_stopping_patience": 5,
+    "selection_metric": "validation_rmse"
+  },
+  "checkpoints": {
+    "control_model": "ckpt/pre-trained_model.pt",
+    "egn_residual_model": "ckpt/egn_residual_calibrated_model.pt",
+    "egn_best_model": "ckpt/egn_best_model.pt"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "raw_ab_bind_rows": 1101,
+  "valid_parseable_rows": 1100,
+  "unsupported_rows": 1,
+  "deduplicated_ab_bind_records": 1044,
+  "m515_test_complex_count": 200,
+  "ab_bind_pdbs_seen": 27,
+  "ab_bind_pdbs_directly_overlapping_m515": 21,
+  "ab_bind_pdbs_excluded_as_cath_and_sequence_homologs": 2,
+  "ab_bind_records_added_as_candidates": 112,
+  "candidate_complexes": [
+    "2jel",
+    "3bn9",
+    "3k2m",
+    "3nps"
+  ],
+  "label_convention": "AB-Bind ddG retained as supplied; positive ddG denotes weaker binding, matching SKEMPI RT ln(Kd_mut/Kd_wt).",
+  "files": {
+    "candidate_rows": "data\\preprocessed\\ab_bind_train_candidates.csv",
+    "audit": "data\\preprocessed\\ab_bind_merge_audit.csv"
+  },
+  "ab_bind_records_successfully_mapped": 112,
+  "ab_bind_records_unmapped": 0,
+  "base_records": 908,
+  "final_records": 1020,
+  "final_complexes": 116,
+  "final_source_file": "data/preprocessed/available_train_with_abbind.csv",
+  "final_cache_file": "data/precomputed_available_train_with_abbind.pt",
+  "training_config_updated": "scripts/train_available_config.json"
+}

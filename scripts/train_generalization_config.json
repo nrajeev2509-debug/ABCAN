@@ -1,0 +1,40 @@
+{
+  "experiment_name": "abCAN_EGN_DomainGeneralization",
+  "seed": 42,
+  "device": "auto",
+  "data": {
+    "source_file": "data/preprocessed/available_train_all_repaired.csv",
+    "cache_file": "data/precomputed_available_train_all_repaired_v2.pt",
+    "test_complexes": [],
+    "test_fraction": 0.2,
+    "n_folds": 5
+  },
+  "model": {
+    "base_architecture": "abCAN_Decoder",
+    "hidden_size": 128,
+    "feature_dim": 128,
+    "use_enhancements": true,
+    "egnn_depth": 2,
+    "attention_heads": 4
+  },
+  "training": {
+    "feature_noise_std": 0.01,
+    "feature_dropout": 0.05,
+    "candidates": [
+      {"name": "EGN_Linear_L2_10", "type": "linear", "weight_decay": 10.0, "lr": 0.001, "epochs": 25},
+      {"name": "EGN_MLP_H32_wd5e-3", "type": "mlp", "hidden_dim": 32, "dropout": 0.1, "weight_decay": 0.005, "lr": 0.0002, "epochs": 20},
+      {"name": "EGN_Ensemble_Linear_MLP", "type": "ensemble", "weight_decay": 10.0, "hidden_dim": 32, "dropout": 0.1, "lr": 0.0005, "epochs": 25}
+    ],
+    "alpha_grid": [0.0, 0.2, 0.4, 0.6, 0.8, 1.0],
+    "early_stopping_patience": 5,
+    "selection_metric": "validation_rmse"
+  },
+  "checkpoints": {
+    "control_model": "ckpt/pre-trained_model.pt",
+    "egn_residual_model": "C:/Users/Rajeev/Documents/Codex/generalized_egn_residual_model.pt",
+    "egn_best_model": "C:/Users/Rajeev/Documents/Codex/generalized_egn_best_model.pt"
+  },
+  "output": {
+    "manifest_file": "C:/Users/Rajeev/Documents/Codex/generalized_training_manifest.json"
+  }
+}

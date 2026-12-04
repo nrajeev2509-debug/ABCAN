@@ -1,0 +1,52 @@
+complex,chain,mutation,original_residue,raw_num,mapped_pdb_res_id,mapped_residue,method,identity_check,repaired,reason
+3lzf,A,DA187E,D,187,190,D,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 187 maps to coordinate 190 via raw residue sequence
+3lzf,A,DA222G,D,222,225,D,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 222 maps to coordinate 225 via raw residue sequence
+3bdy,L,DL28N,D,28,27A,D,Sequential Index -> Raw Chain with Chothia Insertion Code,PASS,True,Chothia insertion code 'A' in CDR loop; sequential index maps to coordinate 27A
+3bdy,L,PL30A,P,30,27C,P,Sequential Index -> Raw Chain with Chothia Insertion Code,PASS,True,Chothia insertion code 'C' in CDR loop; sequential index maps to coordinate 27C
+3bdy,L,RL31K,R,31,27D,R,Sequential Index -> Raw Chain with Chothia Insertion Code,PASS,True,Chothia insertion code 'D' in CDR loop; sequential index maps to coordinate 27D
+3bdy,L,SL32T,S,32,28,S,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 32 maps to coordinate 28 via raw residue sequence
+3bdy,L,YL57F,Y,57,53,Y,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 57 maps to coordinate 53 via raw residue sequence
+3bdy,L,TL98S,T,98,94,T,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 98 maps to coordinate 94 via raw residue sequence
+3be1,L,DL28N,D,28,27A,D,Sequential Index -> Raw Chain with Chothia Insertion Code,PASS,True,Chothia insertion code 'A' in CDR loop; sequential index maps to coordinate 27A
+3be1,L,PL30A,P,30,27C,P,Sequential Index -> Raw Chain with Chothia Insertion Code,PASS,True,Chothia insertion code 'C' in CDR loop; sequential index maps to coordinate 27C
+3be1,L,RL31K,R,31,27D,R,Sequential Index -> Raw Chain with Chothia Insertion Code,PASS,True,Chothia insertion code 'D' in CDR loop; sequential index maps to coordinate 27D
+3be1,L,SL32T,S,32,28,S,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 32 maps to coordinate 28 via raw residue sequence
+3be1,L,YL57F,Y,57,53,Y,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 57 maps to coordinate 53 via raw residue sequence
+3be1,L,TL98S,T,98,94,T,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 98 maps to coordinate 94 via raw residue sequence
+3bdy,L,DL28N,D,28,27A,D,Sequential Index -> Raw Chain with Chothia Insertion Code,PASS,True,Chothia insertion code 'A' in CDR loop; sequential index maps to coordinate 27A
+3bdy,L,PL30A,P,30,27C,P,Sequential Index -> Raw Chain with Chothia Insertion Code,PASS,True,Chothia insertion code 'C' in CDR loop; sequential index maps to coordinate 27C
+3bdy,L,RL31K,R,31,27D,R,Sequential Index -> Raw Chain with Chothia Insertion Code,PASS,True,Chothia insertion code 'D' in CDR loop; sequential index maps to coordinate 27D
+3bdy,L,SL32T,S,32,28,S,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 32 maps to coordinate 28 via raw residue sequence
+3bdy,L,TL98S,T,98,94,T,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 98 maps to coordinate 94 via raw residue sequence
+3be1,L,DL28N,D,28,27A,D,Sequential Index -> Raw Chain with Chothia Insertion Code,PASS,True,Chothia insertion code 'A' in CDR loop; sequential index maps to coordinate 27A
+3be1,L,PL30A,P,30,27C,P,Sequential Index -> Raw Chain with Chothia Insertion Code,PASS,True,Chothia insertion code 'C' in CDR loop; sequential index maps to coordinate 27C
+3be1,L,RL31K,R,31,27D,R,Sequential Index -> Raw Chain with Chothia Insertion Code,PASS,True,Chothia insertion code 'D' in CDR loop; sequential index maps to coordinate 27D
+3be1,L,SL32T,S,32,28,S,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 32 maps to coordinate 28 via raw residue sequence
+3be1,L,TL98S,T,98,94,T,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 98 maps to coordinate 94 via raw residue sequence
+3ngb,H,AH57G,A,57,56,A,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 57 maps to coordinate 56 via raw residue sequence
+3ngb,H,VH58T,V,58,57,V,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 58 maps to coordinate 57 via raw residue sequence
+3ngb,H,PH63K,P,63,62,P,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 63 maps to coordinate 62 via raw residue sequence
+3ngb,H,VH74T,V,74,73,V,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 74 maps to coordinate 73 via raw residue sequence
+3ngb,H,GH56S,G,56,55,G,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 56 maps to coordinate 55 via raw residue sequence
+3ngb,H,AH57G,A,57,56,A,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 57 maps to coordinate 56 via raw residue sequence
+3ngb,H,VH58T,V,58,57,V,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 58 maps to coordinate 57 via raw residue sequence
+3ngb,H,PH63K,P,63,62,P,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 63 maps to coordinate 62 via raw residue sequence
+3ngb,H,VH74T,V,74,73,V,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 74 maps to coordinate 73 via raw residue sequence
+3ngb,H,YH75S,Y,75,74,Y,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 75 maps to coordinate 74 via raw residue sequence
+3ngb,H,CH102A,C,102,98,C,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 102 maps to coordinate 98 via raw residue sequence
+1eaw,A,QA23A,Q,23,38,Q,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 23 maps to coordinate 38 via raw residue sequence
+1eaw,A,IA26A,I,26,41,I,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 26 maps to coordinate 41 via raw residue sequence
+1eaw,A,DA47A,D,47,60B,D,Sequential Index -> Raw Chain with Chothia Insertion Code,PASS,True,Chothia insertion code 'B' in CDR loop; sequential index maps to coordinate 60B
+1eaw,A,RA48A,R,48,60C,R,Sequential Index -> Raw Chain with Chothia Insertion Code,PASS,True,Chothia insertion code 'C' in CDR loop; sequential index maps to coordinate 60C
+1eaw,A,FA50A,F,50,60E,F,Sequential Index -> Raw Chain with Chothia Insertion Code,PASS,True,Chothia insertion code 'E' in CDR loop; sequential index maps to coordinate 60E
+1eaw,A,YA52A,Y,52,60G,Y,Sequential Index -> Raw Chain with Chothia Insertion Code,PASS,True,Chothia insertion code 'G' in CDR loop; sequential index maps to coordinate 60G
+1eaw,A,DA91A,D,91,96,D,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 91 maps to coordinate 96 via raw residue sequence
+1eaw,A,FA92A,F,92,97,F,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 92 maps to coordinate 97 via raw residue sequence
+1eaw,A,HA138A,H,138,143,H,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 138 maps to coordinate 143 via raw residue sequence
+1eaw,A,YA141A,Y,141,146,Y,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 141 maps to coordinate 146 via raw residue sequence
+1dvf,D,QD104A,Q,104,100,Q,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 104 maps to coordinate 100 via raw residue sequence
+1dvf,D,ND55A,N,55,54,N,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 55 maps to coordinate 54 via raw residue sequence
+1dvf,D,RD106A,R,106,100B,R,Sequential Index -> Raw Chain with Chothia Insertion Code,PASS,True,Chothia insertion code 'B' in CDR loop; sequential index maps to coordinate 100B
+1dvf,D,QD104A,Q,104,100,Q,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 104 maps to coordinate 100 via raw residue sequence
+1dvf,D,QD104A,Q,104,100,Q,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 104 maps to coordinate 100 via raw residue sequence
+1dvf,D,ND55A,N,55,54,N,Sequential Index -> Raw Chain Residue Alignment,PASS,True,Sequential index 55 maps to coordinate 54 via raw residue sequence

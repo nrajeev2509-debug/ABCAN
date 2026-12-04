@@ -1,0 +1,164 @@
+{
+  "outer_folds": [
+    {
+      "fold": 1,
+      "test_records": 204,
+      "test_complexes": 23,
+      "selected": "MLP32_wd001_d01",
+      "alpha": 1.2,
+      "inner_oof_rmse": 1.51142259973445,
+      "inner_oof_metrics": {
+        "rmse": 1.51142259973445,
+        "mae": 0.9461116190140453,
+        "pearson": 0.42313900220022316,
+        "spearman": 0.36752151286955836
+      },
+      "outer_baseline_metrics": {
+        "rmse": 1.8514153948637369,
+        "mae": 1.2977091265500864,
+        "pearson": 0.15974100853916312,
+        "spearman": 0.1722341410138484
+      },
+      "outer_model_metrics": {
+        "rmse": 1.7600692330016678,
+        "mae": 1.192171320212762,
+        "pearson": 0.13525826904449828,
+        "spearman": 0.17040008848924407
+      }
+    },
+    {
+      "fold": 2,
+      "test_records": 204,
+      "test_complexes": 23,
+      "selected": "MLP64_wd001_d01",
+      "alpha": 1.0,
+      "inner_oof_rmse": 1.624896450507789,
+      "inner_oof_metrics": {
+        "rmse": 1.624896450507789,
+        "mae": 1.0399804985622387,
+        "pearson": 0.32618417010359324,
+        "spearman": 0.2850755274914568
+      },
+      "outer_baseline_metrics": {
+        "rmse": 1.3877905658697345,
+        "mae": 0.88997202409542,
+        "pearson": 0.5150700738909254,
+        "spearman": 0.48290379636757963
+      },
+      "outer_model_metrics": {
+        "rmse": 1.3216105587431368,
+        "mae": 0.828055386261155,
+        "pearson": 0.5180827183808431,
+        "spearman": 0.4815291820067561
+      }
+    },
+    {
+      "fold": 3,
+      "test_records": 204,
+      "test_complexes": 23,
+      "selected": "MLP64_wd01_d02",
+      "alpha": 1.5,
+      "inner_oof_rmse": 1.4909625554229173,
+      "inner_oof_metrics": {
+        "rmse": 1.4909625554229173,
+        "mae": 0.9352215547031437,
+        "pearson": 0.36679434873839556,
+        "spearman": 0.349014122507695
+      },
+      "outer_baseline_metrics": {
+        "rmse": 1.829340673251255,
+        "mae": 1.306030068146815,
+        "pearson": 0.33847128239933566,
+        "spearman": 0.28379753232137783
+      },
+      "outer_model_metrics": {
+        "rmse": 1.7776105474413655,
+        "mae": 1.181839993404289,
+        "pearson": 0.328289681231689,
+        "spearman": 0.30504013555802084
+      }
+    },
+    {
+      "fold": 4,
+      "test_records": 204,
+      "test_complexes": 23,
+      "selected": "MLP32_wd01_d02",
+      "alpha": 1.2,
+      "inner_oof_rmse": 1.5645118193252816,
+      "inner_oof_metrics": {
+        "rmse": 1.5645118193252816,
+        "mae": 1.032468556167245,
+        "pearson": 0.31322947380325433,
+        "spearman": 0.3156823516821502
+      },
+      "outer_baseline_metrics": {
+        "rmse": 1.6017957504401377,
+        "mae": 0.8724022222837341,
+        "pearson": 0.49544340237760776,
+        "spearman": 0.4352845772921376
+      },
+      "outer_model_metrics": {
+        "rmse": 1.5405512270123374,
+        "mae": 0.8186150167196715,
+        "pearson": 0.5201062550743495,
+        "spearman": 0.43169749334845176
+      }
+    },
+    {
+      "fold": 5,
+      "test_records": 204,
+      "test_complexes": 24,
+      "selected": "MLP64_wd001_d01",
+      "alpha": 1.5,
+      "inner_oof_rmse": 1.6007825631843988,
+      "inner_oof_metrics": {
+        "rmse": 1.6007825631843988,
+        "mae": 1.001264645997038,
+        "pearson": 0.38048300348788355,
+        "spearman": 0.34485376735760603
+      },
+      "outer_baseline_metrics": {
+        "rmse": 1.4236683388545002,
+        "mae": 1.013257813644909,
+        "pearson": 0.24119092125406882,
+        "spearman": 0.2755480740872682
+      },
+      "outer_model_metrics": {
+        "rmse": 1.3260619377834824,
+        "mae": 0.8977642971424612,
+        "pearson": 0.22997313897625693,
+        "spearman": 0.2833614714421784
+      }
+    }
+  ],
+  "n": 1020,
+  "complexes": 116,
+  "baseline": {
+    "rmse": 1.6305072881193543,
+    "mae": 1.075874250944193,
+    "pearson": 0.3638049926479948,
+    "spearman": 0.3362899016443111
+  },
+  "nested_model": {
+    "rmse": 1.5579560827059613,
+    "mae": 0.9836892027480678,
+    "pearson": 0.36462616303697076,
+    "spearman": 0.3462139811960002
+  },
+  "rmse_gain_percent": 4.449609391018079,
+  "mae_gain_percent": 8.56838502410696,
+  "cluster_bootstrap_delta_rmse_95_ci": [
+    -0.10298325340942867,
+    -0.04204075720765529
+  ],
+  "cluster_bootstrap_probability_rmse_improved": 1.0,
+  "evaluation_design": {
+    "scheme": "nested target-grouped cross-validation with inner OOF correlation guard",
+    "outer_folds": 5,
+    "inner_folds": 5,
+    "checkpoint": "ckpt/pre-trained_model.pt (frozen baseline) plus selected residual head",
+    "selection": "candidate and alpha chosen only inside each outer training partition; acceptance requires inner OOF RMSE improvement, Pearson and Spearman no more than 0.01 below baseline, and at least 3/5 inner folds improving RMSE",
+    "bootstrap_unit": "PDB complex",
+    "seed": 42
+  }
+}

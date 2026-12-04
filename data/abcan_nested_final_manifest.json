@@ -1,0 +1,153 @@
+{
+  "objective": "Improve ABCANN over the frozen original abCAN baseline using leakage-safe target-level evaluation.",
+  "final_checkpoint": "ckpt/available_egn_nested_best_model.pt",
+  "baseline_checkpoint": "ckpt/pre-trained_model.pt (unchanged)",
+  "training_data": {
+    "file": "data/preprocessed/available_train_with_abbind.csv",
+    "records": 1020,
+    "complexes": 116,
+    "sources": {
+      "skempi_v2": 853,
+      "AB-Bind": 112,
+      "skempi_v1_1+skempi_v2": 43,
+      "skempi_v1_1": 12
+    },
+    "reverse_augmented_records": 833,
+    "fit_records_including_reverse_augmentation": 1853
+  },
+  "selected_model": {
+    "type": "mlp",
+    "candidate": "MLP64_wd01_d02",
+    "alpha": 1.5,
+    "config": {
+      "name": "MLP64_wd01_d02",
+      "type": "mlp",
+      "hidden_dim": 64,
+      "dropout": 0.2,
+      "weight_decay": 0.1,
+      "lr": 0.0003,
+      "epochs": 40
+    },
+    "seed": 42,
+    "last_training_loss": 0.5347356200218201
+  },
+  "nested_target_grouped_cv": {
+    "outer_folds": [
+      {
+        "fold": 1,
+        "test_records": 204,
+        "test_complexes": 23,
+        "selected": "MLP64_wd01_d02",
+        "alpha": 1.5,
+        "inner_oof_rmse": 1.4971478228694433
+      },
+      {
+        "fold": 2,
+        "test_records": 204,
+        "test_complexes": 23,
+        "selected": "MLP64_wd001_d01",
+        "alpha": 1.5,
+        "inner_oof_rmse": 1.6062963217277566
+      },
+      {
+        "fold": 3,
+        "test_records": 204,
+        "test_complexes": 23,
+        "selected": "MLP64_wd01_d02",
+        "alpha": 1.5,
+        "inner_oof_rmse": 1.4909625554229173
+      },
+      {
+        "fold": 4,
+        "test_records": 204,
+        "test_complexes": 23,
+        "selected": "MLP64_wd001_d01",
+        "alpha": 1.5,
+        "inner_oof_rmse": 1.551176994919166
+      },
+      {
+        "fold": 5,
+        "test_records": 204,
+        "test_complexes": 24,
+        "selected": "MLP64_wd001_d01",
+        "alpha": 1.5,
+        "inner_oof_rmse": 1.6007825631843988
+      }
+    ],
+    "n": 1020,
+    "complexes": 116,
+    "baseline": {
+      "rmse": 1.6305072881193543,
+      "mae": 1.075874250944193,
+      "pearson": 0.3638049926479948,
+      "spearman": 0.3362899016443111
+    },
+    "nested_model": {
+      "rmse": 1.5488089432592818,
+      "mae": 0.9818099763883279,
+      "pearson": 0.36370826110152377,
+      "spearman": 0.3441088185793748
+    },
+    "rmse_gain_percent": 5.010608996069213,
+    "mae_gain_percent": 8.743054727196396,
+    "cluster_bootstrap_delta_rmse_95_ci": [
+      -0.11967952455449596,
+      -0.044293095318413786
+    ],
+    "cluster_bootstrap_probability_rmse_improved": 1.0,
+    "evaluation_design": {
+      "scheme": "nested target-grouped cross-validation",
+      "outer_folds": 5,
+      "inner_folds": 5,
+      "checkpoint": "ckpt/pre-trained_model.pt (frozen baseline) plus selected residual head",
+      "selection": "candidate and alpha chosen only inside each outer training partition",
+      "bootstrap_unit": "PDB complex",
+      "seed": 42
+    }
+  },
+  "external_m515_status": {
+    "evaluated": false,
+    "reason": "Local S1131.csv and M1707.csv are raw benchmark source tables. The exact 515 antibody-antigen subset used by the paper is not present in the public abCAN repository or current project files; raw source rows cannot be labeled M515 without reconstructing the published subset."
+  },
+  "frontend_backend_default": "ckpt/available_egn_nested_best_model.pt",
+  "external_m305_benchmark": {
+    "benchmark": "M305.csv (abCAN repository benchmark)",
+    "n_records": 308,
+    "n_complexes": 34,
+    "training_complex_overlap": 0,
+    "overlap_with_raw_S1131_M1707_PDBs": 34,
+    "baseline": {
+      "rmse": 1.6368122110130277,
+      "mae": 1.0421210976961366,
+      "pearson": 0.7781189100589282,
+      "spearman": 0.8298099325088912
+    },
+    "enhanced": {
+      "rmse": 1.5432060002204306,
+      "mae": 0.9991024693674363,
+      "pearson": 0.7552247887806306,
+      "spearman": 0.8297049954351929
+    },
+    "relative_gain_percent": {
+      "rmse": 5.718811856533247,
+      "mae": 4.127987469383691
+    },
+    "paired_complex_bootstrap_95_ci_delta_enhanced_minus_baseline": {
+      "rmse": [
+        -0.18263932048119105,
+        0.012871271419550738
+      ],
+      "mae": [
+        -0.18181421619165264,
+        0.08788873195796958
+      ]
+    },
+    "bootstrap_probability_enhanced_lower_error": {
+      "rmse": 0.9573,
+      "mae": 0.7353
+    },
+    "checkpoint": "ckpt/available_egn_nested_best_model.pt",
+    "baseline_checkpoint": "ckpt/pre-trained_model.pt",
+    "note": "All benchmark complexes are absent from the 1,020-record training table. This benchmark was not used for model selection."
+  }
+}

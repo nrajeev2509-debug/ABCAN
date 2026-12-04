@@ -1,0 +1,40 @@
+{
+  "benchmark": "M305.csv (abCAN repository benchmark)",
+  "n_records": 308,
+  "n_complexes": 34,
+  "training_complex_overlap": 0,
+  "overlap_with_raw_S1131_M1707_PDBs": 34,
+  "baseline": {
+    "rmse": 1.6368122110130277,
+    "mae": 1.0421210976961366,
+    "pearson": 0.7781189100589282,
+    "spearman": 0.8298099325088912
+  },
+  "enhanced": {
+    "rmse": 1.5432060002204306,
+    "mae": 0.9991024693674363,
+    "pearson": 0.7552247887806306,
+    "spearman": 0.8297049954351929
+  },
+  "relative_gain_percent": {
+    "rmse": 5.718811856533247,
+    "mae": 4.127987469383691
+  },
+  "paired_complex_bootstrap_95_ci_delta_enhanced_minus_baseline": {
+    "rmse": [
+      -0.18263932048119105,
+      0.012871271419550738
+    ],
+    "mae": [
+      -0.18181421619165264,
+      0.08788873195796958
+    ]
+  },
+  "bootstrap_probability_enhanced_lower_error": {
+    "rmse": 0.9573,
+    "mae": 0.7353
+  },
+  "checkpoint": "ckpt/available_egn_nested_best_model.pt",
+  "baseline_checkpoint": "ckpt/pre-trained_model.pt",
+  "note": "All benchmark complexes are absent from the 1,020-record training table. This benchmark was not used for model selection."
+}

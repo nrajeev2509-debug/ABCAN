@@ -1,0 +1,31 @@
+{
+  "checkpoint": "ckpt/available_egn_balanced_best_model.pt",
+  "baseline_oof_metrics": {
+    "rmse": 1.6305072881193543,
+    "mae": 1.075874250944193,
+    "pearson": 0.3638049926479948,
+    "spearman": 0.3362899016443111
+  },
+  "selected_candidate": {
+    "name": "MLP64_wd001_d01",
+    "type": "mlp",
+    "hidden_dim": 64,
+    "dropout": 0.1,
+    "weight_decay": 0.01,
+    "lr": 0.0003,
+    "epochs": 40
+  },
+  "alpha": 1.5,
+  "selected_oof_metrics": {
+    "rmse": 1.5455070270982465,
+    "mae": 0.9761818188613359,
+    "pearson": 0.36671599629977397,
+    "spearman": 0.33992775800708647
+  },
+  "inner_folds_improved": 5,
+  "records": 1020,
+  "complexes": 116,
+  "reverse_augmented_records": 833,
+  "selection_rule": "5-fold PDB-grouped OOF; RMSE improvement, Pearson/Spearman within 0.01 of baseline, >=3/5 folds lower RMSE",
+  "warning": "The OOF metrics are for development/model selection, not an independent final test. Use the precomputed nested grouped CV and M305 benchmark for unbiased performance claims."
+}

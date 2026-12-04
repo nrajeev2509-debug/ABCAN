@@ -1,0 +1,13 @@
+{
+  "raw_rows": 11233,
+  "invalid_rows": 951,
+  "deduplicated_rows": 6387,
+  "benchmark_pdbs_excluded": 4522,
+  "post_exclusion_rows": 1865,
+  "train_rows": 962,
+  "validation_rows": 903,
+  "reverse_augmented_rows": 760,
+  "final_augmented_train_rows": 1722,
+  "benchmark_pdb_count": 209,
+  "note": "PROXiMATE unavailable; this is the maximum reproducible source pool."
+}

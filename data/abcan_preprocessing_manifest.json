@@ -1,0 +1,98 @@
+{
+  "pipeline_version": "abCAN_reconstructed_v1.0",
+  "literature_baseline_counts": {
+    "source_raw_total": 3002,
+    "replicates_identified": 860,
+    "cleaned_non_redundant": 2157,
+    "m515_homology_excluded": 667,
+    "post_homology_benchmark": 1490,
+    "documented_train_val_split_ratio": "4:1 (80% train, 20% validation)",
+    "reverse_mutation_window": "[-2.0, 2.0] kcal/mol"
+  },
+  "workspace_audit": {
+    "workspace": "C:\\Users\\Rajeev\\Desktop\\ABCANN",
+    "present_files": {
+      "AB-BIND": {
+        "found": [
+          "raw\\ab_bind\\AB-Bind_experimental_data.csv"
+        ],
+        "description": "Antibody binding mutational database for computational affinity predictions"
+      },
+      "SKEMPI_1.0": {
+        "found": [
+          "raw\\skempi\\skempi_v1_0.csv",
+          "raw\\skempi\\skempi_v1_1.csv"
+        ],
+        "description": "Structural Kinetic and Energetic database of Mutant Protein Interactions v1"
+      },
+      "SKEMPI_2.0": {
+        "found": [
+          "raw\\skempi\\skempi_v2.csv"
+        ],
+        "description": "Structural database of Kinetics and Energetics of Mutant Protein Interactions v2"
+      },
+      "M515": {
+        "found": [
+          "raw\\benchmarks\\S1131.csv",
+          "raw\\benchmarks\\M1707.csv"
+        ],
+        "description": "abCAN benchmark test set combining abS1131 and abM1707 antibody-antigen mutation benchmarks"
+      },
+      "CATH_Database": {
+        "found": [
+          "raw\\cath\\cath-chain-list-v4_4_0.txt",
+          "raw\\cath\\cath-domain-list-v4_4_0.txt"
+        ],
+        "description": "CATH domain structural superfamily annotations for homology filtering"
+      }
+    },
+    "missing_sources": {
+      "PROXiMATE": {
+        "expected_files": [
+          "proximate_all_mutations.tsv",
+          "proximate_data.csv"
+        ],
+        "description": "Protein-protein complex mutation thermodynamics database",
+        "reference": "Jemimah et al., Bioinformatics 2017 (PMID: 28430932)",
+        "source_urls": [
+          "https://web.iitm.ac.in/bioinfo2/proximatenew/",
+          "https://web.iitm.ac.in/bioinfo2/proximate/"
+        ]
+      }
+    },
+    "local_data_inventory": {
+      "total_files_in_data": 43,
+      "pdb_structures": 34,
+      "csv_datasets": [
+        "audit_22_repaired_records.csv",
+        "M305.csv"
+      ],
+      "precomputed_caches": [
+        "precomputed_baseline_data.pt",
+        "precomputed_baseline_data_286.pt",
+        "precomputed_baseline_data_308.pt"
+      ]
+    },
+    "control_model_status": {
+      "path": ".\\ckpt\\pre-trained_model.pt",
+      "exists": true,
+      "size_bytes": 17210296
+    }
+  },
+  "local_execution": {
+    "source_file": "data\\M305.csv",
+    "raw_input_count": 308,
+    "cleaned_count": 308,
+    "excluded_invalid_count": 0,
+    "excluded_reasons": {},
+    "deduplicated_count": 307,
+    "replicate_entries_averaged": 2,
+    "homology_filtered_count": 0,
+    "post_homology_count": 307,
+    "train_set_count_before_aug": 246,
+    "validation_set_count": 61,
+    "augmented_reverse_mutations_count": 167,
+    "final_train_set_count_with_aug": 413,
+    "final_total_dataset_count": 474
+  }
+}

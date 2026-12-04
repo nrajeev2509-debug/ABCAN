@@ -1,0 +1,74 @@
+{
+  "outer_folds": [
+    {
+      "fold": 1,
+      "test_records": 204,
+      "test_complexes": 23,
+      "selected": "MLP64_wd01_d02",
+      "alpha": 1.5,
+      "inner_oof_rmse": 1.4971478228694433
+    },
+    {
+      "fold": 2,
+      "test_records": 204,
+      "test_complexes": 23,
+      "selected": "MLP64_wd001_d01",
+      "alpha": 1.5,
+      "inner_oof_rmse": 1.6062963217277566
+    },
+    {
+      "fold": 3,
+      "test_records": 204,
+      "test_complexes": 23,
+      "selected": "MLP64_wd01_d02",
+      "alpha": 1.5,
+      "inner_oof_rmse": 1.4909625554229173
+    },
+    {
+      "fold": 4,
+      "test_records": 204,
+      "test_complexes": 23,
+      "selected": "MLP64_wd001_d01",
+      "alpha": 1.5,
+      "inner_oof_rmse": 1.551176994919166
+    },
+    {
+      "fold": 5,
+      "test_records": 204,
+      "test_complexes": 24,
+      "selected": "MLP64_wd001_d01",
+      "alpha": 1.5,
+      "inner_oof_rmse": 1.6007825631843988
+    }
+  ],
+  "n": 1020,
+  "complexes": 116,
+  "baseline": {
+    "rmse": 1.6305072881193543,
+    "mae": 1.075874250944193,
+    "pearson": 0.3638049926479948,
+    "spearman": 0.3362899016443111
+  },
+  "nested_model": {
+    "rmse": 1.5488089432592818,
+    "mae": 0.9818099763883279,
+    "pearson": 0.36370826110152377,
+    "spearman": 0.3441088185793748
+  },
+  "rmse_gain_percent": 5.010608996069213,
+  "mae_gain_percent": 8.743054727196396,
+  "cluster_bootstrap_delta_rmse_95_ci": [
+    -0.11967952455449596,
+    -0.044293095318413786
+  ],
+  "cluster_bootstrap_probability_rmse_improved": 1.0,
+  "evaluation_design": {
+    "scheme": "nested target-grouped cross-validation",
+    "outer_folds": 5,
+    "inner_folds": 5,
+    "checkpoint": "ckpt/pre-trained_model.pt (frozen baseline) plus selected residual head",
+    "selection": "candidate and alpha chosen only inside each outer training partition",
+    "bootstrap_unit": "PDB complex",
+    "seed": 42
+  }
+}

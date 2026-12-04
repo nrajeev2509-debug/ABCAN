@@ -1,0 +1,22 @@
+# Machine-specific Python environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local editor and machine files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+
+# Local backups and empty placeholder checkpoints
+*.bak
+/generalized_egn_best_model.pt
+/generalized_egn_residual_model.pt

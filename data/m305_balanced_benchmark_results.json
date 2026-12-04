@@ -1,0 +1,36 @@
+{
+  "benchmark": "M305.csv (308 complexes unseen during training)",
+  "n_records": 308,
+  "n_complexes": 34,
+  "training_complex_overlap": 0,
+  "baseline": {
+    "rmse": 1.6368122110130277,
+    "mae": 1.0421210976961366,
+    "pearson": 0.7781189100589282,
+    "spearman": 0.8298099325088912
+  },
+  "previous_checkpoint": {
+    "rmse": 1.5432060002204306,
+    "mae": 0.9991024693674363,
+    "pearson": 0.7552247887806306,
+    "spearman": 0.8297049954351929
+  },
+  "new_balanced_checkpoint": {
+    "rmse": 1.5429053203288305,
+    "mae": 0.9986952531375853,
+    "pearson": 0.7553026684722238,
+    "spearman": 0.8297171114574007
+  },
+  "new_vs_baseline_gain_percent": {
+    "rmse": 5.737181703090904,
+    "mae": 4.167063180522368
+  },
+  "paired_complex_bootstrap_delta_rmse_95_ci": [
+    -0.18407404785419074,
+    0.00991319754121655
+  ],
+  "bootstrap_probability_new_lower_rmse": 0.9622,
+  "checkpoint": "ckpt/available_egn_balanced_best_model.pt",
+  "selection": "grouped OOF on training set only; M305 not used for candidate selection",
+  "caveat": "M305 had been evaluated for the prior model in this project, so treat this re-evaluation as a secondary external check, not a pristine untouched test."
+}

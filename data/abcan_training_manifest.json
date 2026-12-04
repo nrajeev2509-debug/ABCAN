@@ -1,0 +1,119 @@
+{
+  "run_timestamp": "2026-12-02 23:05:47",
+  "total_wall_clock_time_seconds": 3.52,
+  "source_data": {
+    "source_file": "data/preprocessed/available_train_with_abbind.csv",
+    "total_records": 1020,
+    "mapped_records": 1020,
+    "training_sources_used": [
+      "AB-Bind",
+      "SKEMPI 1.1",
+      "SKEMPI 2.0"
+    ],
+    "missing_authoritative_training_sources": [
+      "PROXiMATE (IIT Madras)"
+    ],
+    "M515_benchmark_components_available": [
+      "S1131.csv",
+      "M1707.csv"
+    ],
+    "ab_bind_overlap_filter": "Direct M515 PDB overlap plus CATH-family / 80% sequence-identity filter",
+    "verified_local_data_used": true
+  },
+  "splits": {
+    "test_complexes": [
+      "1jtd",
+      "1kiq",
+      "1n8o",
+      "1xgr",
+      "1xgt",
+      "2uwe",
+      "3bx1",
+      "3eqy",
+      "3h9s",
+      "3hg1",
+      "3n0p",
+      "3qdj",
+      "3rf3",
+      "3se9",
+      "3uig",
+      "3wwn",
+      "4jfd",
+      "4l0p",
+      "4mnq",
+      "4ozg",
+      "4yeb",
+      "4zs6",
+      "5tar"
+    ],
+    "test_samples": 171,
+    "dev_complexes_count": 93,
+    "dev_samples": 849,
+    "dev_augmented_samples": 1554
+  },
+  "selection": {
+    "winning_candidate": "EGN_Ensemble_Linear_MLP",
+    "blend_alpha": 1.0,
+    "oof_baseline_rmse": 1.580402327932775,
+    "oof_selected_rmse": 1.555304016187122,
+    "candidate_summary": {
+      "EGN_Linear_L2_10": {
+        "best_alpha": 1.0,
+        "best_oof_rmse": 1.5637589458131382
+      },
+      "EGN_MLP_H32_wd5e-3": {
+        "best_alpha": 1.0,
+        "best_oof_rmse": 1.5671080272897124
+      },
+      "EGN_Ensemble_Linear_MLP": {
+        "best_alpha": 1.0,
+        "best_oof_rmse": 1.555304016187122
+      }
+    }
+  },
+  "untouched_test_evaluation": {
+    "samples": 171,
+    "baseline": {
+      "rmse": 1.8593874015489138,
+      "mae": 1.3018922660767598,
+      "spearman_rho": 0.37309320610174046,
+      "pearson_r": 0.3800799139459677,
+      "rmse_95_ci": [
+        1.6006783753161238,
+        2.1221138168649074
+      ]
+    },
+    "enhanced_model": {
+      "rmse": 1.8436523188321332,
+      "mae": 1.277540216679959,
+      "spearman_rho": 0.373532404696305,
+      "pearson_r": 0.3798726248669324,
+      "rmse_95_ci": [
+        1.5838185393173465,
+        2.108842003427302
+      ]
+    },
+    "deltas": {
+      "rmse_delta": -0.01573508271678059,
+      "mae_delta": -0.0243520493968008,
+      "spearman_delta": 0.00043919859456453825,
+      "pearson_delta": -0.0002072890790352777
+    },
+    "statistical_tests": {
+      "paired_t_pvalue": 0.0009432028484515441,
+      "wilcoxon_pvalue": 1.068383219224356e-06,
+      "prob_delta_rmse_negative": 1.0,
+      "delta_rmse_mean": -0.01547355420338353,
+      "delta_rmse_ci": [
+        -0.02438344396396634,
+        -0.006323287298549332
+      ],
+      "statistically_credible": true
+    }
+  },
+  "checkpoints": {
+    "control_unmodified": "ckpt/pre-trained_model.pt",
+    "trained_egn_model": "ckpt/available_egn_residual_model.pt",
+    "best_submission_model": "ckpt/available_egn_best_model.pt"
+  }
+}

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Enhanced abCAN</title>
+  <style>
+    :root { font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: #172033; }
+    body { margin: 0; background: #f6f8fb; }
+    .shell { max-width: 860px; margin: auto; padding: 28px 18px 56px; }
+    h1 { margin: 0 0 6px; font-size: 30px; }
+    .subtitle { margin: 0 0 22px; color: #60708b; }
+    .card { background: white; border: 1px solid #dfe5ef; border-radius: 14px; padding: 20px; margin: 14px 0; box-shadow: 0 3px 15px #1720330b; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    label { display: block; font-weight: 650; font-size: 14px; margin-bottom: 6px; }
+    input, select, button { width: 100%; box-sizing: border-box; border: 1px solid #cbd5e1; border-radius: 9px; padding: 10px 11px; font: inherit; background: white; }
+    input[type=file] { padding: 8px; }
+    button { cursor: pointer; background: #2563eb; color: white; border-color: #2563eb; font-weight: 700; }
+    button.secondary { background: #eef4ff; color: #1d4ed8; border-color: #b8cdfb; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .row { display: flex; gap: 10px; align-items: end; }
+    .row > * { flex: 1; }
+    .muted { color: #687892; font-size: 13px; }
+    .status { padding: 9px 11px; border-radius: 8px; font-size: 14px; margin-top: 10px; }
+    .ok { background: #eaf8ef; color: #166534; }
+    .warn { background: #fff7df; color: #92400e; }
+    .error { background: #fff0f0; color: #991b1b; }
+    .result { font-size: 25px; font-weight: 750; color: #14532d; }
+    @media (max-width: 680px) { .grid { grid-template-columns: 1fr; } .row { flex-direction: column; align-items: stretch; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <h1>Enhanced abCAN</h1>
+    <p class="subtitle">Predict antibody–antigen mutation affinity change (ΔΔG)</p>
+    <section class="card">
+      <div class="row">
+        <div><label for="pdb">Wild-type complex PDB</label><input id="pdb" type="file" accept=".pdb,.ent,.txt" /></div>
+        <div><label>Backend status</label><div id="health" class="status warn">Checking backend…</div></div>
+      </div>
+      <div id="pdbSummary" class="muted" style="margin-top:12px"></div>
+    </section>
+    <section class="card">
+      <div class="grid">
+        <div><label for="chains">Chains</label><input id="chains" value="HL_A" placeholder="HL_A" /><div class="muted">Antibody chains before “_”; antigen chains after it.</div></div>
+        <div><label for="mutation">Mutations</label><input id="mutation" placeholder="VH50T,EH64K,QL28S" /><div class="muted">Original amino acid + chain + position + new amino acid.</div></div>
+      </div>
+    </section>
+    <section id="builder" class="card" hidden>
+      <h3 style="margin-top:0">Build a valid mutation</h3>
+      <div class="grid">
+        <div><label for="mutChain">Mutation chain</label><select id="mutChain"></select></div>
+        <div><label for="residue">Residue</label><select id="residue"></select></div>
+        <div><label for="target">New amino acid</label><select id="target"></select></div>
+        <div><label>&nbsp;</label><button id="addMutation" class="secondary">Add mutation</button></div>
+      </div>
+      <div id="available" class="muted" style="margin-top:12px"></div>
+    </section>
+    <section class="card">
+      <label><input id="enhancements" type="checkbox" checked style="width:auto;margin-right:8px" />Use trained model enhancements</label>
+      <button id="predict" disabled>Predict ΔΔG</button>
+      <div id="message"></div>
+    </section>
+  </main>
+  <script>
+    const aa3={ALA:'A',ARG:'R',ASN:'N',ASP:'D',CYS:'C',GLN:'Q',GLU:'E',GLY:'G',HIS:'H',ILE:'I',LEU:'L',LYS:'K',MET:'M',PHE:'F',PRO:'P',SER:'S',THR:'T',TRP:'W',TYR:'Y',VAL:'V'};
+    const aa='ACDEFGHIKLMNPQRSTVWY'.split(''); let residuesByChain={}; const $=id=>document.getElementById(id);
+    const setMessage=(text,kind='warn')=>{const e=$('message');e.textContent=text;e.className=text?`status ${kind}`:'';};
+    async function health(){try{const r=await fetch('/health'),d=await r.json();$('health').textContent=`Backend connected (device: ${d.device})`;$('health').className='status ok';}catch(_){$('health').textContent='Backend offline';$('health').className='status error';}}
+    function parsePdb(text){const out={},seen=new Set();for(const line of text.split(/\r?\n/)){const rec=line.slice(0,6).trim();if(rec!=='ATOM'&&rec!=='HETATM')continue;const one=aa3[line.slice(17,20).trim().toUpperCase()];const chain=(line[21]||'').trim();const number=line.slice(22,26).trim();const insertion=(line[26]||'').trim();if(!one||!chain||!number)continue;const key=`${chain}|${number}|${insertion}`;if(seen.has(key))continue;seen.add(key);(out[chain]||=[]).push({aa:one,number:Number(number),insertion});}return out;}
+    function chainGuess(chains){const ab=chains.filter(c=>c==='H'||c==='L'),ag=chains.filter(c=>!ab.includes(c));if(!ab.length||!ag.length)return chains.length>1?`${chains.slice(0,-1).join('')}_${chains.at(-1)}`:`${chains[0]}_${chains[0]}`;return `${ab.join('')}_${ag.join('')}`;}
+    function refreshResidues(){const c=$('mutChain').value,l=residuesByChain[c]||[];$('residue').innerHTML=l.map((r,i)=>`<option value="${i}">${r.aa}${r.number}${r.insertion}</option>`).join('');refreshTargets();}
+    function refreshTargets(){const c=$('mutChain').value,r=(residuesByChain[c]||[])[$('residue').value];$('target').innerHTML=aa.filter(x=>!r||x!==r.aa).map(x=>`<option>${x}</option>`).join('');}
+    $('pdb').addEventListener('change',async()=>{const f=$('pdb').files[0];if(!f)return;try{residuesByChain=parsePdb(await f.text());const chains=Object.keys(residuesByChain).sort(),count=Object.values(residuesByChain).reduce((n,x)=>n+x.length,0);if(!chains.length)throw Error('No standard amino-acid residues found.');$('chains').value=chainGuess(chains);$('pdbSummary').textContent=`Detected ${chains.length} chains (${chains.join(', ')}) and ${count} residues.`;$('mutChain').innerHTML=chains.map(c=>`<option>${c}</option>`).join('');$('builder').hidden=false;$('available').textContent=`Available chains: ${chains.join(', ')}`;refreshResidues();$('predict').disabled=false;setMessage('','ok');}catch(e){$('builder').hidden=true;$('predict').disabled=true;setMessage(e.message,'error');}});
+    $('mutChain').addEventListener('change',refreshResidues);$('residue').addEventListener('change',refreshTargets);
+    $('addMutation').addEventListener('click',()=>{const c=$('mutChain').value,r=(residuesByChain[c]||[])[$('residue').value],m=`${r.aa}${c}${r.number}${r.insertion}${$('target').value}`,x=$('mutation').value.split(',').map(v=>v.trim()).filter(Boolean);if(!x.includes(m))x.push(m);$('mutation').value=x.join(',');setMessage(`Added ${m}`,'ok');});
+    $('predict').addEventListener('click',async()=>{const f=$('pdb').files[0],chains=$('chains').value.trim(),mutation=$('mutation').value.trim();if(!f||!chains||!mutation){setMessage('Upload a PDB and enter at least one mutation.','error');return;}const form=new FormData();form.append('pdb_file',f);form.append('chains_info',chains);form.append('mutation_info',mutation);form.append('use_enhancements',$('enhancements').checked?'true':'false');$('predict').disabled=true;setMessage('Running prediction…');try{const r=await fetch('/predict',{method:'POST',body:form}),d=await r.json();if(!r.ok)throw Error(d.detail||`HTTP ${r.status}`);$('message').innerHTML=`<div class="status ok"><div class="result">Predicted ΔΔG: ${Number(d.ddg).toFixed(3)} ${d.unit||'kcal/mol'}</div><div class="muted">${d.model||'enhanced-abcan'} · ${d.device||'unknown'} · α=${d.alpha??0}</div></div>`;}catch(e){setMessage(`Prediction failed: ${e.message}`,'error');}finally{$('predict').disabled=false;}});health();
+  </script>
+</body>
+</html>
