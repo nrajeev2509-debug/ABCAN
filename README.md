@@ -57,12 +57,6 @@ The API also provides interactive documentation at <http://127.0.0.1:8000/docs> 
 - `GET /sample/{sample_id}` for bundled example structures
 - `POST /predict` for predictions
 
-The optional Streamlit interface is still available:
-
-```bash
-streamlit run app.py
-```
-
 The dashboard accepts a PDB file, antibody/antigen chains (for example `HL_A`), and mutations (for example `VH50T,EH64K`).
 
 ## Project contents

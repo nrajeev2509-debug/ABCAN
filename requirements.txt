@@ -4,7 +4,6 @@ pandas>=1.5
 scipy>=1.10
 biopython>=1.80
 requests>=2.31
-streamlit>=1.30
 fastapi>=0.110
 uvicorn[standard]>=0.30
 python-multipart>=0.0.9
